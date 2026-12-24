@@ -114,6 +114,28 @@ class Distribution(TestCase):
         (self.layers / "receiver.mjs").write_text("export const selected = 0")
         self.assertNotEqual(second, release())
 
+    def test_analytics_is_an_opt_in_pages_export(self):
+        site = self.root / "site"
+        site.mkdir()
+        token = "ab" * 16
+        pages.export_app(site, token)
+        trainer = (site / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(trainer.count("data-cf-beacon"), 1)
+        self.assertIn(json.dumps({"token": token}), trainer)
+        self.assertIn(f"script-src 'self' {pages.BEACON}", trainer)
+        self.assertIn(f"connect-src 'self' {pages.REPORTS}", trainer)
+        self.assertIn("Web analytics", (site / "legal.html").read_text(encoding="utf-8"))
+        for page in site.glob("*.html"):
+            if page.name != "index.html":
+                self.assertNotIn("cloudflareinsights.com", page.read_text(encoding="utf-8"))
+        # Rebuilding with no site token should remove the integration entirely.
+        pages.export_app(site)
+        for page in site.glob("*.html"):
+            self.assertNotIn("cloudflareinsights.com", page.read_text(encoding="utf-8"))
+        self.assertNotIn(b"cloudflareinsights.com", self.get("/"))
+        with self.assertRaises(ValueError):
+            pages.export_app(site, token + "'")
+
     def test_explicit_cache(self):
         with mock.patch.dict(os.environ, {"WAYPOINT_DATA_DIR": str(self.root)}):
             self.assertEqual(paths.data_dir(), self.root.resolve())

@@ -8,6 +8,10 @@ Waypoint runs the same browser trainer in all packages. For a local installation
 
 The web edition runs without the Python server. It offers simulated traffic only and loads prebuilt FAA layers and USGS terrain tiles as needed. It omits provider key fields, live traffic and on-demand terrain imports. Flight plans, preferences and checklist notes stay in browser storage for the site's origin. Check effective dates inside the trainer even after an update.
 
+### Hosted analytics
+
+Only the Pages export step reads the optional GitHub Actions repository variable `WAYPOINT_WEB_ANALYTICS_TOKEN`. Use the public site token from the [Cloudflare Web Analytics snippet](https://developers.cloudflare.com/web-analytics/get-started/). Never enter a Cloudflare API token. The exporter adds the beacon and the two [required content security policy permissions](https://developers.cloudflare.com/web-analytics/faq/) to the trainer page and adds a disclosure to Legal. Remove the variable and redeploy to disable analytics. Default previews, desktop installations, the local server and the Docker image omit the integration.
+
 ### Local preview
 
 With the [source dependencies](README.md#run-from-source) installed, run these commands from the project root. The build uses a separate cache so it leaves local training data unchanged.

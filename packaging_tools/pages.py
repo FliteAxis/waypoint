@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import os
 import re
 import shutil
 import sqlite3
@@ -16,10 +17,9 @@ from paths import LAYERS, ROOT, STATIC
 from server import PUBLIC
 
 OUTPUT = ROOT / "dist" / "pages"
-POLICY = (
-    "default-src 'self'; object-src 'none'; base-uri 'none'; "
-    "form-action 'none'; connect-src 'self'"
-)
+POLICY = "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
+REPORTS = "https://cloudflareinsights.com/cdn-cgi/rum"
 
 
 def regular(path):
@@ -28,18 +28,35 @@ def regular(path):
     return path
 
 
-def web_html(source):
+def web_html(source, name, analytics_token):
+    policy = POLICY + "; connect-src 'self'"
+    if analytics_token and name == "index.html":
+        policy += f" {REPORTS}; script-src 'self' {BEACON}"
+        config = json.dumps({"token": analytics_token})
+        snippet = f"""<script type="module" src="{BEACON}" data-cf-beacon='{config}'></script>"""
+        source = source.replace("</body>", f"  {snippet}\n  </body>")
+    if analytics_token and name == "legal.html":
+        source = source.replace(
+            "</main>",
+            """  <h2>Web analytics</h2>
+      <p>The hosted trainer uses <a href="https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/"
+        target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>
+        to measure visits and page performance. Waypoint does not send
+        flight plans, control inputs or checklist notes to analytics.
+        The local, desktop and Docker editions omit the analytics script.</p>
+    </main>""",
+        )
     html = re.sub(r"<!-- local:start -->.*?<!-- local:end -->", "", source, flags=re.S)
-    html = html.replace("data-web-only hidden", "data-web-only")
+    html = re.sub(r"data-web-only\s+hidden\b", "data-web-only", html)
     html = html.replace('<html lang="en">', '<html lang="en" data-hosting="pages">')
     html = html.replace(
         '<meta charset="utf-8" />',
-        f'<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="{POLICY}" />',
+        f'<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="{policy}" />',
     )
     if (
         "local:" in html
         or 'data-hosting="pages"' not in html
-        or POLICY not in html
+        or policy not in html
         or 'type="password"' in html
         or 'id="trafficKey"' in html
     ):
@@ -47,7 +64,9 @@ def web_html(source):
     return html
 
 
-def export_app(out):
+def export_app(out, analytics_token=""):
+    if analytics_token and not re.fullmatch(r"[0-9a-f]{32}", analytics_token):
+        raise ValueError("Expected a public Cloudflare Web Analytics site token")
     # Pages caches each URL separately. Give the HTML's styles, scripts and
     # transitive module imports one revision, even after a CSS-only edit.
     assets = {}
@@ -59,7 +78,9 @@ def export_app(out):
             shutil.copyfile(path, out / path.name)
             continue
         source = path.read_text(encoding="utf-8")
-        assets[path.name] = web_html(source) if path.suffix == ".html" else source
+        if path.suffix == ".html":
+            source = web_html(source, path.name, analytics_token)
+        assets[path.name] = source
 
     digest = hashlib.sha256()
     for name, source in sorted(assets.items()):
@@ -146,7 +167,7 @@ def build():
     with tempfile.TemporaryDirectory(dir=OUTPUT.parent) as stage:
         out = Path(stage) / "site"
         out.mkdir()
-        export_app(out)
+        export_app(out, os.environ.get("WAYPOINT_WEB_ANALYTICS_TOKEN", ""))
         export_layers(out)
         export_terrain(out / "terrain")
         (out / ".waypoint-pages").touch()

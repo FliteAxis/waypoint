@@ -13,7 +13,25 @@ try {
   p.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
+  const beacon = "https://static.cloudflareinsights.com/beacon.min.js";
+  // The browser check must never register a visit. Only the production build
+  // includes the script, and even then we serve an empty module in this test.
+  let requests = 0;
+  await p.route(beacon, (route) => {
+    requests++;
+    return route.fulfill({
+      contentType: "text/javascript",
+      body: "export {};",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
   p.on("request", (r) => {
+    if (
+      r.url() === beacon &&
+      r.method() === "GET" &&
+      r.resourceType() === "script"
+    )
+      return;
     if (
       r.method() !== "GET" ||
       !r.url().startsWith(base) ||
@@ -30,9 +48,13 @@ try {
   await p.goto(base);
   await p.waitForSelector('article canvas[aria-label^="MAP "]');
   const revision = await p
-    .locator("script[type=module]")
+    .locator('script[src^="./app.js"]')
     .evaluate((el) => new URL(el.src).search);
   assert.match(revision, /^\?v=[a-f0-9]{16}$/);
+  const analytics = await p.locator("script[data-cf-beacon]").count();
+  assert.equal(requests, analytics);
+  assert.ok(analytics <= 1);
+  if (base === "https://waypoint.fliteaxis.app/") assert.equal(analytics, 1);
   const assets = await p.evaluate(() =>
     performance
       .getEntriesByType("resource")
@@ -40,7 +62,8 @@ try {
       .filter((name) => /\.(?:css|m?js)$/.test(new URL(name).pathname)),
   );
   assert.ok(assets.some((name) => name.includes("/receiver.mjs?")));
-  for (const url of assets) assert.equal(new URL(url).search, revision, url);
+  for (const url of assets)
+    if (url !== beacon) assert.equal(new URL(url).search, revision, url);
   for (const [width, model] of [
     [390, "#small"],
     [1360, "#big"],
@@ -101,6 +124,14 @@ try {
     assert.equal(p.url(), base);
     assert.equal(await p.getAttribute("article canvas", "aria-label"), map);
     // A stale stylesheet leaves the footer flush left with tiny inline links.
+    const github = p.locator(".site-footer .github-install");
+    assert.ok(await github.isVisible());
+    assert.equal(
+      await github.getAttribute("href"),
+      "https://github.com/FliteAxis/waypoint#install-or-run-with-docker",
+    );
+    assert.equal(await github.getAttribute("target"), "_blank");
+    assert.match(await github.getAttribute("rel"), /noopener/);
     const footer = p.locator(".site-footer .notice-links");
     const boxes = await footer.locator("a:visible").evaluateAll((links) =>
       links.map((a) => {
@@ -129,6 +160,12 @@ try {
       await tab.setViewportSize({ width, height: 900 });
       assert.equal(tab.url(), base + name.toLowerCase() + ".html");
       assert.equal(await tab.innerText("h1"), name);
+      assert.equal(await tab.locator("script[data-cf-beacon]").count(), 0);
+      if (name === "Legal")
+        assert.equal(
+          (await tab.innerText("main")).includes("Cloudflare Web Analytics"),
+          Boolean(analytics),
+        );
       assert.equal(
         await tab
           .locator("footer a")
@@ -137,7 +174,7 @@ try {
         base,
       );
       assert.equal(
-        await tab.locator("main a:visible").count(),
+        await tab.locator("main a[href$='.txt']:visible").count(),
         name === "Legal" ? 2 : 0,
       );
       assert.ok(

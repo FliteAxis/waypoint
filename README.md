@@ -18,19 +18,27 @@ The [static web build](DISTRIBUTION.md#github-pages) runs on GitHub Pages at a d
 
 ## Install or run with Docker
 
-**Windows x64 preview** — Run the MSI, then open **Waypoint GNS Trainer** from Start. The installer is unsigned. Keep the launcher running while you practice.
+Clone the repository or download the [source ZIP](https://github.com/FliteAxis/waypoint/archive/refs/heads/main.zip) and extract it. To run without Docker, follow [Run from source](#run-from-source).
 
-**Mac preview on Apple silicon** — Open the DMG, drag Waypoint GNS Trainer into Applications, and launch it. Keep the launcher open while using the browser. This local build has an ad hoc signature and has not been notarized by Apple.
-
-**Docker Compose** — From the extracted source directory run the following command.
+**Docker Compose** builds the container locally. With Git and Docker Compose installed, run
 
 ```sh
+git clone https://github.com/FliteAxis/waypoint.git
+cd waypoint
 docker compose up --build -d
 ```
 
-Open <http://127.0.0.1:8430/>. Stop with `docker compose down`. The named volume keeps downloaded data for the next start. Run only one copy on port 8430. The app and Docker both use the same browser interface.
+If you downloaded the ZIP, run just the last command in the extracted directory. Open <http://127.0.0.1:8430/>. Stop with `docker compose down`. The named volume keeps downloaded data for the next start. See [Docker setup](DISTRIBUTION.md#docker) for logs and storage details.
 
-Local installations need an internet connection for the first FAA and USGS import. Allow several hundred MB of downloads and about 2 GB of free disk space. Check the layer dates inside the trainer. See [installation, build instructions and release checklist](DISTRIBUTION.md) and [data and software notices](NOTICES.md).
+Local installations need an internet connection for the first FAA and USGS import. Allow several hundred MB of downloads and about 2 GB of free disk space. Run only one copy on port 8430. Check the layer dates inside the trainer. See [installation, build instructions and release checklist](DISTRIBUTION.md) and [data and software notices](NOTICES.md).
+
+Cloudflare Web Analytics runs only on the [hosted trainer](https://waypoint.fliteaxis.app/). Docker, desktop and source installations omit the beacon.
+
+### Desktop previews
+
+**Windows x64 preview** — Run the MSI, then open **Waypoint GNS Trainer** from Start. The installer is unsigned. Keep the launcher running while you practice.
+
+**Mac preview on Apple silicon** — Open the DMG, drag Waypoint GNS Trainer into Applications, and launch it. Keep the launcher open while using the browser. This local build has an ad hoc signature and has not been notarized by Apple.
 
 ## License and contributions
 
@@ -38,13 +46,16 @@ The original trainer code is available under the [MIT license](LICENSE). Third-p
 
 ## Run from source
 
-From this directory run `npm start`, then open <http://127.0.0.1:8430/>. Stop with Control-C. On a fresh machine with uv, curl and Node installed, first run the following commands.
+With uv, curl and Node installed, run these commands in the project directory.
 
 ```sh
 uv venv --python 3.13
 uv pip install -r requirements.txt
 npm ci
+npm start
 ```
+
+Open <http://127.0.0.1:8430/>. Stop with Control-C.
 
 The server uses Python. Node dependencies are development tools. Allow the initial FAA and terrain imports to finish before testing. With the server running and Google Chrome installed, run `npm test` in a second terminal for the flight, panel, receiver, FPL, terrain, traffic and manual walkthrough tests. Use `npm run test:manual` to check the guide index and run the additional receiver sequences. The panel suite clicks the physical ring positions on both models, checks the pixels in each group strip and tests the push switches, drag, wheel, transfer keys and long presses. Set `CAPTURE` to an existing directory when running `npm test` to save screenshots.
 

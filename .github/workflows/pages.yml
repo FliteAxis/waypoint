@@ -40,11 +40,14 @@ jobs:
           path: build/web-data
           key: waypoint-layers-v1-${{ steps.week.outputs.value }}
           restore-keys: waypoint-layers-v1-
-      - name: Refresh FAA and USGS layers and export the static site
+      - name: Refresh FAA and USGS layers
         run: |
           python update.py
           python relief.py --refresh
-          python -m packaging_tools.pages
+      - name: Export the web edition
+        env:
+          WAYPOINT_WEB_ANALYTICS_TOKEN: ${{ vars.WAYPOINT_WEB_ANALYTICS_TOKEN }}
+        run: python -m packaging_tools.pages
       - name: Test the published files without a trainer backend
         run: |
           python -m http.server 8456 --bind 127.0.0.1 --directory dist/pages &

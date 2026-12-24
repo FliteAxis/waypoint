@@ -205,6 +205,17 @@ body:has(#big.on) .manual-430 {
   font: 500 14px/20px system-ui;
   text-underline-offset: 3px;
 }
+.github-install:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #bdcad8;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+.site-footer a:hover,
 .notice-links a:hover {
   color: #fff;
 }

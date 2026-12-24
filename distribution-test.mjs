@@ -37,6 +37,8 @@ try {
   faa = "done";
   await p.waitForSelector('article canvas[aria-label^="MAP "]');
   assert.ok(!(await setup.isVisible()));
+  assert.equal(await p.locator("script[data-cf-beacon]").count(), 0);
+  assert.ok(!(await p.locator(".github-install").isVisible()));
   for (const [width, model] of [
     [390, "#small"],
     [1360, "#big"],
