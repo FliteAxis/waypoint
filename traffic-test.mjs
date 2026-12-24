@@ -264,10 +264,12 @@ try {
       await click("out");
     }
     await steps("/");
-    for (const mode of ["ABV", "BLW", "UNR", "NRM"]) {
+    for (const mode of ["ABV", "BLW", "UNR", "UNR"]) {
       await steps("u");
       await check(new RegExp("sim " + mode + " ADS ON"));
     }
+    await steps("d d d d");
+    await check(/sim NRM ADS ON/);
     await steps("r u");
     await check(/ADS OFF\?/);
     await steps("e /");
@@ -280,7 +282,7 @@ try {
     await check(/ADS OFF 6 NM 0 targets/);
     await steps("/ r u e /");
     await check(/ADS ON 6 NM/);
-    await steps("r r d");
+    await steps("r r u u u u");
     await check(/^ADSB .*RECEIVER ADS ON/);
     await steps("#menu e");
     await check(/ANON MODE ARMED/);
@@ -290,7 +292,7 @@ try {
     await steps("l l d #in #in #in #in");
     await check(/^MAP .*Map traffic/);
     await shot("map-traffic");
-    await steps("#menu e d d e");
+    await steps("#menu e u u u u u u u u u u e");
     await check(/TRFC MODE/);
     await steps("u");
     await check(/TA \+ PA/);
@@ -300,7 +302,7 @@ try {
     await check(/TRFC thumbnail/);
     await shot("traffic-thumbnail");
     if (model === 530) {
-      await steps("r r u u u / r r r r r e u u e c / l l");
+      await steps("r r d d / r r r r r e u u e c / l l");
       await check(/VLOC Traffic watch/);
     }
     for (const ack of ["clear", "enter"]) {

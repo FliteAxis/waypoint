@@ -85,11 +85,13 @@ try {
       assert.deepEqual(await pixel(x + 7 + (i + 1) * slot, last), black);
     }
     await snap("fpl");
-    await steps("/ r2", /cursor 2 .*Active leg KARR to KPWK/);
+    await steps("/ l", /cursor 0/);
+    await steps("r4", /cursor 3/);
+    await steps("l", /cursor 2 .*Active leg KARR to KPWK/);
     assert.deepEqual(await pixel(x + 50, first + 2 * step), green);
     assert.deepEqual(await pixel(x, first + step / 2), pink);
     await snap("fpl-cursor");
-    await steps("#menu", /Page Menu Activate Leg/);
+    await steps("#menu l d", /Page Menu Activate Leg/);
     await snap("fpl-menu");
     await steps("e", /Activate Leg KPWK to KUGN Activate/);
     assert.match(await screen.textContent(), /Fly Leg KPWK KUGN Activate/);
@@ -109,12 +111,14 @@ try {
     await steps("#reset FPL #menu r6", /Page Menu Select Departure/);
     await steps("r", /Page Menu Closest Point/);
     await steps("r2 e", /Edit DTK/);
-    await steps("l", small ? /Edit DIS/ : /Edit CUM/);
-    await steps("r u", /Select Field Type DTK/);
+    await steps(small ? "l r" : "l r2", small ? /Edit DIS/ : /Edit CUM/);
+    await steps(small ? "r l u" : "r l2 u", /Select Field Type DTK/);
     await snap("fpl-fields");
     await steps("u e", /Edit ETA/);
-    await steps("/ #menu l e", /DTK DIS /);
-    await steps("#reset PROC", /PROC.*Select Approach/);
+    await steps("/ #menu r10 e", /DTK DIS /);
+    await steps("#reset PROC l d", /PROC.*Select Approach/);
+    await steps("r3 u", /PROC.*Select Departure/);
+    await steps("d2", /PROC.*Select Approach/);
     await snap("procedures");
     await steps("e e u", /TRANS.*JETRU/);
     await snap("transition");
@@ -217,7 +221,7 @@ try {
     assert.match(await screen.textContent(), /FOVOJ IA.*hold.*BILCO FA/);
     // Go from the closest airport to runway details, then back to the
     // same item. The right knob must not drop the NRST return context.
-    await steps("#reset l /", /NRST .*Airport KDPA/);
+    await steps("#reset r3 /", /NRST .*Airport KDPA/);
     await steps("e", /WPT .*KDPA .*Done/);
     await steps("/ u /", /RUNWAY .*KDPA .*Done.*02L\/20R/);
     await snap("nearest-runway");
@@ -248,7 +252,7 @@ try {
     await steps("#reset r / :KM", /Ident KM/);
     await snap("airport-entry");
     await steps(":DW e", /WPT .*KMDW/);
-    await steps("#reset u2 / u", /NAVCOM .*com/);
+    await steps("#reset u2 / d2", /NAVCOM .*com/);
     await snap("navcom-airport");
     await steps("e", /NAVCOM .*KARR .*Frequency 125.850/);
     // Catalog ENT opens the stored plan. Its text, legs and course data are
@@ -271,7 +275,7 @@ try {
     await steps("c e", /Stored Flight Plan/);
     assert.deepEqual(await saved(), [["KARR", "KUGN"]]);
     await steps(":QZXQZ e", /UNKNOWN WAYPOINT/);
-    await steps("c / / u", /FPL to KPWK .*Active leg KARR to KPWK/);
+    await steps("c / / d", /FPL to KPWK .*Active leg KARR to KPWK/);
     await p.reload();
     await p.waitForSelector('article canvas[aria-label^="MAP "]');
     await steps("FPL u / e", /CATALOG to KPWK.*CHICAGO.*Stored Flight Plan/);
@@ -286,7 +290,7 @@ try {
     );
     await p.reload();
     await p.waitForSelector('article canvas[aria-label^="MAP "]');
-    await steps("FPL u / l e", /CATALOG .*20 .*Stored Flight Plan/);
+    await steps("FPL u / r19 e", /CATALOG .*20 .*Stored Flight Plan/);
     await steps("r :KMDW e / #menu r2 e", /Catalog OK/);
     assert.match(await screen.textContent(), /Catalog full/);
     assert.equal((await saved()).length, 20);

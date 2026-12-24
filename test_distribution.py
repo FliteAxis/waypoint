@@ -59,7 +59,16 @@ class Distribution(TestCase):
         self.assertIn("TEST", json.loads(self.get("/nav.json"))["points"])
 
     def test_data_never_overrides_code(self):
-        for name in ("app.js", "index.html", "style.css", "guidance.mjs", "water.json"):
+        for name in (
+            "app.js",
+            "index.html",
+            "style.css",
+            "safety.html",
+            "legal.html",
+            "notices.css",
+            "guidance.mjs",
+            "water.json",
+        ):
             (self.layers / name).write_text("unexpected")
             self.assertEqual(self.get("/" + name), (paths.STATIC / name).read_bytes())
         self.assertEqual(self.get("/"), (paths.STATIC / "index.html").read_bytes())

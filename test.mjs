@@ -141,7 +141,7 @@ try {
   assert.notEqual(await p.textContent("time"), "00:00:00");
   await click("#play");
   await click("#menu");
-  await key("ArrowDown");
+  for (let i = 0; i < 7; i++) await key("ArrowUp");
   await key("Enter");
   await check(/MAP to KPWK/);
   await click("#big");
@@ -243,7 +243,7 @@ try {
     await ent();
     await check(/MAP to BILCO.*VTF/);
     await proc();
-    await key("ArrowDown");
+    for (let i = 0; i < 5; i++) await key("ArrowUp");
     await ent();
     await check(/FPL to KPWK/);
     await click("#reset");
@@ -296,7 +296,7 @@ try {
     await check(/Copy Flight Plan Yes/);
     await ent();
     await check(/CATALOG.*4 wpts/);
-    await key("ArrowUp");
+    await key("ArrowDown");
     await key("/");
     await key("ArrowRight");
     await click("#clear");

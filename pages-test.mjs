@@ -29,6 +29,20 @@ try {
   ]) {
     await p.setViewportSize({ width, height: 900 });
     await p.click(model);
+    const small = model === "#small";
+    const manual = small ? "190-00356-00_K.pdf" : "190-00357-00_K.pdf";
+    await p.click("#help");
+    for (const area of ["#guide", ".site-footer"]) {
+      const link = p.locator(area + " .pilot-guide");
+      assert.match(await link.innerText(), small ? /430W/ : /530W/);
+      assert.equal(
+        await link.getAttribute("href"),
+        "https://static.garmin.com/pumac/" + manual,
+      );
+      assert.equal(await link.getAttribute("target"), "_blank");
+      assert.match(await link.getAttribute("rel"), /noreferrer/);
+    }
+    await p.keyboard.press("Escape");
     await p.evaluate(() => scrollTo(0, 0));
     assert.ok(
       await p.evaluate(
@@ -39,15 +53,92 @@ try {
       await p.screenshot({
         path: process.env.CAPTURE + "/trainer-" + width + ".png",
       });
-    await p.click("#safety");
-    assert.ok(await p.locator("#notices").isVisible());
-    assert.equal(await p.locator("#notices a:visible").count(), 2);
+    assert.match(await p.innerText("#safety"), /Not affiliated with Garmin/);
+    for (const name of ["Safety", "Legal"]) {
+      const link = p.locator(".site-footer").getByRole("link", { name });
+      const [tab] = await Promise.all([p.waitForEvent("popup"), link.click()]);
+      await tab.waitForLoadState();
+      await tab.setViewportSize({ width, height: 900 });
+      assert.equal(tab.url(), base + name.toLowerCase() + ".html");
+      assert.equal(await tab.innerText("h1"), name);
+      assert.equal(
+        await tab
+          .locator("footer a")
+          .first()
+          .evaluate((a) => a.href),
+        base,
+      );
+      assert.equal(
+        await tab.locator("main a:visible").count(),
+        name === "Legal" ? 2 : 0,
+      );
+      assert.ok(
+        await tab.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      if (process.env.CAPTURE)
+        await tab.screenshot({
+          path:
+            process.env.CAPTURE +
+            "/" +
+            name.toLowerCase() +
+            "-" +
+            width +
+            ".png",
+          fullPage: true,
+        });
+      await tab.close();
+    }
+    await p.click("#startup");
+    await p.click("#enter");
+    await p.click("#enter");
+    const screen = p.locator("article canvas");
+    assert.match(
+      await screen.getAttribute("aria-label"),
+      /Instrument Panel Self-Test/,
+    );
+    const indicator = p.locator("#needles");
+    if (!(await indicator.isVisible())) await p.click("#panel");
+    assert.match(
+      await indicator.getAttribute("aria-label"),
+      /TO .*Half left, half up/,
+    );
+    // Sample the needles away from the scale dots, then check both flag windows.
+    const output = await indicator.evaluate((dial) => {
+      const ctx = dial.getContext("2d");
+      const rgb = (x, y) => ctx.getImageData(x, y, 1, 1).data;
+      const needle = (x, y) => rgb(x, y)[0] > 220 && rgb(x, y)[1] > 220;
+      const flagged = (x, y) => rgb(x, y)[0] > 150 && rgb(x, y)[1] < 80;
+      return [
+        needle(197, 280),
+        needle(280, 197),
+        needle(250, 280),
+        needle(280, 250),
+        flagged(300, 180),
+        flagged(300, 320),
+      ];
+    });
+    assert.deepEqual(output, [true, true, false, false, false, false]);
     if (process.env.CAPTURE)
       await p.screenshot({
-        path: process.env.CAPTURE + "/safety-" + width + ".png",
+        path: process.env.CAPTURE + "/self-test-" + width + ".png",
+        fullPage: true,
       });
-    await p.locator("#notices form button").click();
-    assert.ok(!(await p.locator("#notices").isVisible()));
+    const before = await indicator.getAttribute("aria-label");
+    await p.locator("#courseDial").press("ArrowRight");
+    assert.notEqual(await indicator.getAttribute("aria-label"), before);
+    const course = (await indicator.getAttribute("aria-label")).match(
+      /CRS (\d+°)/,
+    )[1];
+    assert.ok((await screen.textContent()).includes("OBS " + course));
+    await p.click("#enter");
+    assert.doesNotMatch(
+      await indicator.getAttribute("aria-label"),
+      /Self-test/,
+    );
+    await p.click("#reset");
+    if (await indicator.isVisible()) await p.click("#panel");
     await p.click("#traffic");
     assert.deepEqual(
       await p
@@ -98,8 +189,8 @@ try {
   );
   await p.goto(base);
   await p.getByText("Navigation data unavailable").waitFor();
-  await p.click("#install [data-notices]");
-  assert.ok(await p.locator("#notices").isVisible());
+  assert.equal(await p.locator("#install .notice-links a:visible").count(), 2);
+  assert.match(await p.innerText("#install"), /Not affiliated with Garmin/);
   assert.deepEqual(errors, []);
   console.log(
     "Static trainer, safety notices, simulated traffic, terrain, checklist and load failure passed at",

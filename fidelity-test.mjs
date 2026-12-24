@@ -128,9 +128,9 @@ try {
     await snapshot("capture");
     await step("c e", /Create User Waypoint Create\?/, /USR 0000/);
     await step("e", /^MAP /);
-    await step("r d", /^USER .*0000/);
+    await step("r u9", /^USER .*0000/);
     await step("/ :DRAFT e", /Create User Waypoint IDENT/);
-    await step("c #reset r d", /^USER .*0000/);
+    await step("c #reset r u9", /^USER .*0000/);
     await step(
       "/ :ARAD e r :OBK e :090 e :11 e :JOT e",
       /Create User Waypoint/,
@@ -140,9 +140,11 @@ try {
     await p.reload();
     await p.waitForSelector('article canvas[aria-label^="MAP "]');
     await step(
-      (small ? "#small" : "#big") + " #reset r d / :ARAD e",
+      (small ? "#small" : "#big") + " #reset r u9 / :ARAD e",
       /^USER .*ARAD .*REF OBK/,
     );
+    await step("l", /^USER .*cursor 0 .*ARAD/);
+    await step("r", /Modify User Waypoint REF WPT/);
     scenario = "frequency use";
     for (const path of ["#reset r / :KPWK e u2 / r2", "#reset u2 / d e r"]) {
       await step(path, /KPWK .*Info\? 124.700/);
@@ -152,7 +154,7 @@ try {
     }
     await step("#reset", /^MAP/);
     await setFlight(125, 3000, "KABR");
-    await step("l u6 /", /Site HON ABERDEEN 2 channels 122.100 TX/);
+    await step("r3 u6 /", /Site HON ABERDEEN 2 channels 122.100 TX/);
     await step("r e", /COM 121800 122100/);
     await step(
       "r e",
@@ -160,13 +162,13 @@ try {
     );
     await snapshot("duplex");
     scenario = "nearest airspace";
-    await step("#reset l d /", /Airspace DPA AHEAD <2 NM/, /00:17/);
+    await step("#reset r3 u7 /", /Airspace DPA AHEAD <2 NM/, /00:17/);
     await snapshot("airspace-prediction");
     await step("e", /CLASS D Done/, /KDPA/);
     await step("r e", /KDPA Frequencies/);
     await step("e", /COM 121800 120900.*KDPA Frequencies/);
     await step("#com", /COM 120900 121800/);
-    await step("#com l e", /CLASS D KDPA Airport Frequencies/);
+    await step("#com r3 e", /CLASS D KDPA Airport Frequencies/);
     await step("l e", /^AIRSPACE .*cursor 0(?!.*Frequencies)/);
     await step(
       small ? "#reset r2 u2 / r e" : "#reset r2 u2 / e",
@@ -284,7 +286,7 @@ try {
       /ILS CDI Auto/,
       /SYSTEM CDI 0.30 NM/,
     );
-    await step("r u e :99.9 e", /VNAV MSG/);
+    await step("r d e :99.9 e", /VNAV MSG/);
     await step("#reset #direct :KUGN e e #play", /^MAP to KUGN/);
     await p.clock.fastForward(1500);
     await step("MSG", /Arrival at KUGN/);
@@ -318,7 +320,7 @@ try {
       small ? "#reset r2 u2 / e r2" : "#reset r2 u2 / e r7",
       /CLASS D Off/,
     );
-    await step("u e #reset #play", /^MAP /);
+    await step("d e #reset #play", /^MAP /);
     await p.clock.fastForward(500);
     await step("#play MSG", /^MSG .*Airspace near and ahead/i);
     await step("MSG", /^MAP /);
@@ -326,9 +328,9 @@ try {
     await step("#reset FPL #menu r2 e r e", /^FPL to KUGN .*Direct to KUGN/);
     await step("#reset FPL #menu r3 e r e", /^FPL to PPOS/);
     await step("OBS MSG", /OBS not available/);
-    await step("#reset l u5 /", /^CENTER .*Site/);
+    await step("#reset r3 u5 /", /^CENTER .*Site/);
     await step("r e", /^CENTER .*Frequency/);
-    await step("#reset l u / e", /^INT .*Done/, /REF/);
+    await step("#reset r3 u / e", /^INT .*Done/, /REF/);
     await step("e / u2 / e", /^VOR .*Done/);
     await step("e", /^N_VOR/);
     scenario = "range extremes and final alarm isolation";

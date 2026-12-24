@@ -6,7 +6,7 @@
     <title>Waypoint · GNS Trainer</title>
     <meta
       name="description"
-      content="Independent GNS 430W and 530W practice simulator. Training only. Not for navigation. No affiliation with Garmin."
+      content="GNS 430W and 530W practice simulator. Training only. Not for navigation. Not affiliated with Garmin."
     />
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
@@ -20,10 +20,10 @@
           <path d="M18 11 24 24 18 21Z" fill="#12303a" /></svg
         >Waypoint</b
       ><span>GNS Trainer</span>
-      <button id="safety" data-notices aria-haspopup="dialog">
+      <div id="safety">
         <b>Training only · Not for navigation</b>
-        Independent of Garmin · <u>Safety &amp; legal</u>
-      </button>
+        Not affiliated with Garmin
+      </div>
       <button id="help">ⓘ　Control guide</button>
     </header>
     <main>
@@ -266,64 +266,15 @@
         </div>
       </section>
       <div id="lesson" role="status"></div>
-      <p>TRAINING ONLY　 ·　 NOT FOR NAVIGATION</p>
     </main>
-    <dialog id="notices" aria-labelledby="noticesTitle">
-      <button class="close" aria-label="Close safety and legal notices">
-        ×
-      </button>
-      <h2 id="noticesTitle">Safety &amp; legal notices</h2>
-      <h3>Training only · Not for navigation</h3>
-      <p>
-        Use Waypoint only for practice on the ground. Never rely on it to plan
-        or conduct a real flight, verify procedures or minimums, avoid terrain
-        or obstacles, or separate aircraft.
-      </p>
-      <p>
-        Waypoint is not certified avionics or an FAA-approved training device.
-        Practice here earns no flight time, training or currency credit. Use
-        qualified instruction, current official charts, NOTAMs and the approved
-        documentation for your aircraft and installed equipment.
-      </p>
-      <h3>Simulation limits</h3>
-      <p>
-        Displays, actions and alerts can differ from actual units. Approach
-        sequencing, course switching, vertical guidance, missed approaches and
-        holds are approximations. Maps, procedures, terrain and traffic may be
-        simulated, delayed, incomplete or wrong even when marked in cycle. An
-        absent alert does not establish safe clearance. The pilot in command
-        remains responsible for all real-world flight decisions.
-      </p>
-      <h3>Independent project</h3>
-      <p>
-        Waypoint GNS Trainer is not affiliated with, sponsored, approved,
-        endorsed or supported by Garmin. Garmin® is a registered trademark and
-        GNS™ is a trademark of Garmin Ltd. or its subsidiaries. The GNS 430W and
-        GNS 530W names and panel labels identify the equipment simulated. All
-        other marks belong to their respective owners. Use of FAA, USGS or
-        third-party data does not imply endorsement.
-      </p>
-      <h3>Warranty and liability</h3>
-      <p>
-        Use at your own risk. The authors provide the trainer as is, without
-        warranty. To the extent permitted by law, the authors and copyright
-        holders disclaim liability for injury, loss or damage arising from use
-        of the trainer or reliance on its outputs.
-      </p>
-      <p>
-        Original software © 2026 Waypoint GNS Trainer contributors. The MIT
-        license covers the original code. Third-party materials retain their own
-        terms.
-      </p>
-      <p data-web-only hidden>
-        <a href="./LICENSE.txt" target="_blank" rel="noreferrer">MIT license</a>
-        ·
-        <a href="./NOTICES.txt" target="_blank" rel="noreferrer"
-          >Full notices and data sources</a
-        >
-      </p>
-      <form method="dialog"><button>Close</button></form>
-    </dialog>
+    <div class="site-footer" role="contentinfo">
+      <span>Training only · Not for navigation</span>
+      <div class="notice-links">
+        <a class="pilot-guide" target="_blank" rel="noopener noreferrer"></a>
+        <a href="./safety.html" target="_blank" rel="noopener">Safety</a>
+        <a href="./legal.html" target="_blank" rel="noopener">Legal</a>
+      </div>
+    </div>
     <dialog id="cards">
       <button class="close" aria-label="Close card slots">×</button>
       <h2>Virtual data cards</h2>
@@ -439,19 +390,19 @@
     <dialog id="guide">
       <button class="close" aria-label="Close control guide">×</button>
       <h2>Control guide</h2>
-      <button data-notices aria-haspopup="dialog">
-        Safety &amp; legal notices
-      </button>
+      <a class="pilot-guide" target="_blank" rel="noopener noreferrer"></a>
       <a href="./walkthrough.html" target="_blank" rel="noopener"
         >Open the page-by-page manual checklist ↗</a
       >
       <h3>Power on</h3>
       Start on a paused flight or choose Startup. ENT advances from the welcome
-      screen and database dates. At the panel test, turn the outer ring to set
-      fuel or open Checklists. ENT on OK starts a short satellite acquisition
-      before Map. Hold CLR for Default NAV. Reset restores the sample flight and
-      clears simulated signal failures. Preferences, saved plans, reminders,
-      checklists and user waypoints stay in this browser.
+      screen and database dates. At the panel test, open Instruments to check
+      for half-left and half-up deflection, TO and both flags out of view. Turn
+      the outer ring counterclockwise from OK to set fuel or open Checklists.
+      ENT on OK starts a short satellite acquisition before Map. Hold CLR for
+      Default NAV. Reset restores the sample flight and clears simulated signal
+      failures. Preferences, saved plans, reminders, checklists and user
+      waypoints stay in this browser.
       <h3>Data cards</h3>
       <p>
         Click either slot on the bezel. Power off, insert a sample or local
@@ -463,7 +414,8 @@
       Both lower knobs have two rings and a separate push center. Click a ring
       on its left or right edge, scroll, or drag up and down. On the right, the
       outer ring (← →) selects NAV, WPT, AUX or NRST. The inner ring (↑ ↓) moves
-      the white square across the page strip. Push the center (/) to edit a
+      the white square across the page strip. Groups, pages and menus stop at
+      both ends. Reverse direction to go back. Push the center (/) to edit a
       field, then use the outer ring to move between fields and the inner ring
       to change values. Push again to finish. Hold CLR to return to Default NAV.
       <h3>Try the page strip</h3>
@@ -578,11 +530,11 @@
       localizer frequency in standby until the inbound reminders appear. Check
       the frequency and CDI messages before correcting the setup.
       <h3>Try an equipment failure</h3>
-      Open Signals and turn the large right ring two clicks counterclockwise.
-      Press ENT on Equipment faults. Choose a group and a condition. Select the
-      same row to restore it, or use Restore equipment. External input timers
-      run while paused. The 429 inputs take over five seconds to time out and
-      the 232 inputs take over ten. Reset clears these exercises.
+      Open Signals and turn the large right ring clockwise to Equipment faults.
+      Press ENT. Choose a group and a condition. Select the same row to restore
+      it, or use Restore equipment. External input timers run while paused. The
+      429 inputs take over five seconds to time out and the 232 inputs take over
+      ten. Reset clears these exercises.
       <h3>Test a glideslope failure</h3>
       Once both ILS needles are visible, pause and choose Signals → G/S failed →
       Apply? The horizontal glideslope bar disappears and the GS flag appears.
@@ -750,10 +702,8 @@
     <dialog id="install" aria-labelledby="installTitle">
       <strong>WAYPOINT　 /　 FIRST LAUNCH</strong>
       <h2 id="installTitle">Preparing the trainer</h2>
-      <button data-notices aria-haspopup="dialog">
-        Training only · Independent of Garmin · Safety &amp; legal
-      </button>
-      <p>
+      <p>Training only · Not for navigation<br />Not affiliated with Garmin</p>
+      <p id="installDescription">
         The first download uses several hundred MB. Allow about 2 GB of free
         space for processing. Keep the trainer running.
       </p>
@@ -768,6 +718,10 @@
       </ul>
       <p role="status" id="installMessage">Connecting to the local trainer…</p>
       <button id="checkAgain">Check again</button>
+      <div class="notice-links">
+        <a href="./safety.html" target="_blank" rel="noopener">Safety</a>
+        <a href="./legal.html" target="_blank" rel="noopener">Legal</a>
+      </div>
     </dialog>
     <dialog id="details">
       <button class="close">×</button>

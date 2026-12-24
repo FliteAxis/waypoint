@@ -132,9 +132,9 @@ try {
     scenario = "power";
     await step("#startup e e", /Self-Test OK/);
     await snapshot("self-test");
-    await step("r :65 e", /Self-Test FOB/);
-    await step("r2 e r2", /FOB 65/);
-    await step("l3 e", /Checklists/);
+    await step("l5 :65 e", /Self-Test FOB/);
+    await step("r2 e l4", /FOB 65/);
+    await step("r3 e", /Checklists/);
     await step("/", /^SAT .*Acquiring/);
     await p.clock.fastForward(5000);
     await step("", /^MAP /);
@@ -147,7 +147,7 @@ try {
     scenario = "nav";
     await step("#reset d #menu e u c /", /^NAV /);
     await step("u / r u /", /^MAP (?!.*cursor)/);
-    await step("#reset u2 / u", /NAVCOM .* com$/);
+    await step("#reset u2 / d2", /NAVCOM .* com$/);
     await step("c", /NAVCOM .*cursor 0/);
     await step("r e", /COM 121800 132400/);
     if (small) {
@@ -158,7 +158,7 @@ try {
       await snapshot("reference");
       await step("/ #menu r e", /APT .*FROM/);
     }
-    await step(small ? "#reset d2" : "#reset VNAV", /^VNAV /);
+    await step(small ? "#reset u5" : "#reset VNAV", /^VNAV /);
     await step("#menu", /VNAV Messages On/);
     await step("e #menu", /VNAV Messages Off/);
     await step("r e", /^VNAV /);
@@ -177,7 +177,7 @@ try {
       await p.fill("#setup [name=altitude]", String(altitude));
       await p.click("#setup button");
     };
-    const openProfile = small ? "d2" : "VNAV";
+    const openProfile = small ? "u5" : "VNAV";
     await setFlight(125, 3000, "KORD");
     await step(openProfile, /Descent 00:00:1\d/);
     await p.click("#play");
@@ -205,8 +205,8 @@ try {
     scenario = "waypoint";
     await step("#reset r / r2 :WAUKEGAN e", /^WPT .*KUGN/);
     await step("/ r :CHICAGO e", /Select Waypoint/);
-    await step("c c / d / :T1ZZ e", /Create User Waypoint IDENT/);
-    await step("l e /", /^USER .*T1ZZ/);
+    await step("c c / u9 / :T1ZZ e", /Create User Waypoint IDENT/);
+    await step("r7 e /", /^USER .*T1ZZ/);
     await step("#menu e :T2ZZ e", /Rename T1ZZ to T2ZZ/);
     await step("e", /User Waypoint List T2ZZ/);
     await step("e", /^USER .*T2ZZ/);
@@ -238,14 +238,14 @@ try {
     await step("e", /^FPL to KPWK .*JETRU/);
     await step("/ r3 e", /^APT_APR .*Trans JETRU/);
     await step("c", /^FPL to KPWK .*cursor 3/);
-    await step("c l e", /^FPL .*JETRU/);
+    await step("c r e", /^FPL .*JETRU/);
     await step("FPL #menu r e", /^FPL to JETRU .*APR/);
-    await step("/ l #direct", /Confirm LIRIC/);
+    await step("/ r9 #direct", /Confirm LIRIC/);
     await step("c", /^FPL .*Hold LIRIC/);
     await step("l #direct #direct", /Activate Leg RW05 to LIRIC/);
     await step("c", /^FPL .*LIRIC/);
     await step("#direct #direct e", /^MAP to LIRIC .*MA/);
-    await step("#reset PROC e e u e u e / l #direct e", /^MAP to LIRIC .*MA/);
+    await step("#reset PROC e e u e u e / r9 #direct e", /^MAP to LIRIC .*MA/);
     scenario = "WAAS channel";
     await step("#reset r u3 #menu r2", /Select Approach Chnl/);
     await step("e :00000 e", /CHANNEL NOT FOUND/);
@@ -264,7 +264,7 @@ try {
       await step("#reset #direct :KABR e e", /^MAP to KABR/);
       await setFlight(150, 3000, fix);
       await step(
-        "PROC e d e " + (dir === "R" ? "u" : "u2"),
+        "PROC e u6 e " + (dir === "R" ? "u" : "u2"),
         new RegExp("TRANS .*" + fix),
       );
       await step(
@@ -360,7 +360,7 @@ try {
       "AIRSPACE",
     ].entries()) {
       await step(
-        "#reset l " + (i ? "u" + i : "") + " /",
+        "#reset r3 " + (i ? "u" + i : "") + " /",
         new RegExp("^" + name + " .*cursor"),
       );
       if (i < 4) {
@@ -384,10 +384,10 @@ try {
     );
     await step("l #menu e :PARK e e", /TAXI .*LIGHTS/, /PARK/);
     await step("/ #menu r e", /Checklists TAXI/);
-    await step("#menu l e", /Checklists TAXI/);
+    await step("#menu r4 e", /Checklists TAXI/);
     await step("#menu r2 e r e", /Checklists TAXI/);
     await step("c r2 e #menu r", /Reset Max Speed/);
-    await step("e #menu l", /Reset All/);
+    await step("e #menu r3", /Reset All/);
     await step("e", /Trip Statistics/);
     scenario = "timer";
     await step("#reset r2 u / r e", /Flight Timers Start/);
@@ -440,7 +440,10 @@ try {
         await step("#menu", /Restore Defaults/);
         await step("c / r", /cursor/);
       }
-      await step("e", new RegExp(items[0]));
+      await step(
+        (items.length > 1 ? "l" + (items.length - 1) + " " : "") + "e",
+        new RegExp(items[0]),
+      );
     }
     await step(
       small ? "#reset r2 u3 / r2 e u" : "#reset r2 u3 / e u",

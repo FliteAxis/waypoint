@@ -58,6 +58,7 @@ import {
   number,
   entry,
   choice,
+  boundedIndex,
   save,
   load,
 } from "./receiver.mjs";
@@ -116,8 +117,6 @@ const $ = (s) => document.querySelector(s),
   c = canvas.getContext("2d");
 const lcd = new LCD(c);
 const hosted = document.documentElement.dataset.hosting === "pages";
-for (const button of document.querySelectorAll("[data-notices]"))
-  button.onclick = () => $("#notices").showModal();
 for (const button of document.querySelectorAll(".close"))
   button.onclick = () => button.parentNode.close();
 const json = async (name) => {
@@ -200,6 +199,23 @@ function status() {
 }
 status();
 setInterval(status, 60000);
+function updatePilotGuide(small) {
+  const unit = small ? "430W" : "530W";
+  const url = small
+    ? "https://static.garmin.com/pumac/190-00356-00_K.pdf"
+    : "https://static.garmin.com/pumac/190-00357-00_K.pdf";
+  for (const link of document.querySelectorAll(".pilot-guide")) {
+    link.href = url;
+    link.textContent = link.closest("#guide")
+      ? "Garmin GNS " + unit + " Pilot’s Guide (PDF) ↗"
+      : unit + " manual ↗";
+    link.setAttribute(
+      "aria-label",
+      "Garmin GNS " + unit + " pilot’s guide (PDF, opens in a new tab)",
+    );
+  }
+}
+updatePilotGuide(false);
 for (let [key, id] of [
   ["help", "guide"],
   ["flight", "settings"],
@@ -215,7 +231,7 @@ if (!db) {
   if (hosted) {
     $("#installTitle").textContent = "Navigation data unavailable";
     setup.querySelector("ul").hidden = true;
-    setup.querySelector("p").textContent =
+    $("#installDescription").textContent =
       "The web edition could not load the navigation database.";
     $("#installMessage").textContent = "Check your connection and try again.";
     $("#checkAgain").textContent = "Reload trainer";
@@ -1541,6 +1557,10 @@ $("#panel").onclick = () => {
   showPanel = !showPanel;
   draw();
 };
+function selfTestCourse() {
+  const selected = externalOBS ? externalCourse : (obsCourse ?? course());
+  return mod(selected - bearingVariation(), 360);
+}
 function instrument() {
   const panel = $("#instruments");
   panel.hidden = !power || !!boot || (!flying() && !showPanel);
@@ -1556,10 +1576,42 @@ function instrument() {
     deg(v - variation) + (prefs.bearing === "True" ? " T" : " M");
   $("#courseSync").textContent = "CRS " + courseLabel(externalCourse);
   $("#go").hidden = $("#minimum").closest("label").hidden = !flying();
+  const dial = $("#needles");
+  const coupled = $("#pathState");
+  const offline = gadFailed();
+  $("#steer").textContent = (auto ? "Follow " : "TRK ") + deg(track);
+  $("#alt").textContent = altText(altitude).toLowerCase();
+  $("#verticalSpeed").textContent = verticalText(vs).toLowerCase();
+  $("#couple").textContent = verticalAuto ? "Auto altitude" : "Manual VS";
+  // During the panel check the receiver sends fixed test outputs. Only the
+  // OBS card follows the pilot's course selector. Never feed these to guidance.
+  if (ui.active?.selfTest && !offline) {
+    const card = selfTestCourse();
+    $("#destination").textContent = "GPS • TO";
+    $("#mode").textContent = "SELF-TEST";
+    $("#advisory").textContent = "½ LEFT · ½ UP";
+    coupled.hidden = true;
+    coupled.dataset.tracking = "false";
+    $("#kingApr").hidden = true;
+    drawIndicator(dial, {
+      course: card,
+      source: "GPS",
+      sense: "TO",
+      lateral: -0.5,
+      vertical: 0.5,
+      offline: false,
+    });
+    dial.setAttribute(
+      "aria-label",
+      "Self-test • GPS CRS " +
+        deg(card) +
+        " TO • Half left, half up • NAV and GS flags out of view",
+    );
+    return;
+  }
   const g = guidance(),
     v = verticalPath();
   const source = requiredRadio() ? "VLOC" : "GPS";
-  $("#steer").textContent = (auto ? "Follow " : "TRK ") + deg(track);
   let mode = phase;
   if (g) {
     mode = !v
@@ -1588,9 +1640,6 @@ function instrument() {
     if (goAround) mode = "GO AROUND";
   }
   $("#mode").textContent = mode;
-  $("#alt").textContent = altText(altitude).toLowerCase();
-  $("#verticalSpeed").textContent = verticalText(vs).toLowerCase();
-  $("#couple").textContent = verticalAuto ? "Auto altitude" : "Manual VS";
   $("#go").disabled = !g?.inbound || goAround;
   $("#destination").textContent = !flying()
     ? plan[index]
@@ -1631,7 +1680,6 @@ function instrument() {
   }
   if (!canFollow(g)) pathCaptured = false;
   if (!localizerAuto()) locTransition = 0;
-  const coupled = $("#pathState");
   coupled.hidden = !g?.valid || advisoryPath();
   coupled.dataset.tracking = String(pathCaptured);
   const axisName = ils() ? "GS" : "GP";
@@ -1689,7 +1737,6 @@ function instrument() {
   if (!gps && g?.ready && g.correct && requiredRadio()) {
     offset = radioDeflection(g, approach.radio?.service);
   }
-  const offline = gadFailed();
   if (offline) {
     $("#mode").textContent = "NAV FLAG";
     $("#advisory").textContent = "INDICATOR OFFLINE";
@@ -1707,7 +1754,6 @@ function instrument() {
       ? course()
       : (g?.axis ?? vorCourse);
   const card = mod(selected - variation, 360);
-  const dial = $("#needles");
   drawIndicator(dial, {
     course: card,
     source: gps ? "GPS" : "VLOC",
@@ -2683,7 +2729,7 @@ function editProfile(inner, step) {
   const profile = verticalProfile();
   const spec = profileNumber(sel);
   if (!inner && !profileDraft) {
-    sel = mod(sel + step, 6);
+    sel = boundedIndex(sel + step, 6);
     return;
   }
   if (spec) {
@@ -2715,7 +2761,9 @@ function editProfile(inner, step) {
       break;
     case 4:
       vnav.reference =
-        plan[index + mod(profile.last - index + step, plan.length - index)];
+        plan[
+          index + boundedIndex(profile.last - index + step, plan.length - index)
+        ];
       if (vnav.reference === plan.at(-1)) vnav.after = false;
       if (pts.get(vnav.reference)?.[2] !== "APT") vnav.above = false;
       break;
@@ -3104,7 +3152,10 @@ function changeFrequencyRow(id, step) {
   }
   const value =
     stops[
-      mod(stops.indexOf(sel + (frequencyInfo ? 0.5 : 0)) + step, stops.length)
+      boundedIndex(
+        stops.indexOf(sel + (frequencyInfo ? 0.5 : 0)) + step,
+        stops.length,
+      )
     ];
   frequencyInfo = !Number.isInteger(value);
   sel = Math.floor(value);
@@ -3380,7 +3431,8 @@ function pageTurn(inner, step) {
   if (inner) {
     const source = returnNearest,
       fromReview = reviewReturn;
-    const next = list[mod(list.indexOf(page) + step, list.length)];
+    const next = list[boundedIndex(list.indexOf(page) + step, list.length)];
+    if (next === page) return;
     const retain =
       source &&
       group === "WPT" &&
@@ -3390,8 +3442,9 @@ function pageTurn(inner, step) {
     if (retain) returnNearest = source;
     if (group === "WPT") reviewReturn = fromReview;
   } else if (mainGroup()) {
-    const next = groups[mod(groups.indexOf(group) + step, groups.length)];
-    show(positions[next] || next);
+    const next =
+      groups[boundedIndex(groups.indexOf(group) + step, groups.length)];
+    if (next !== group) show(positions[next] || next);
   }
 }
 function tune(f) {
@@ -6742,7 +6795,9 @@ function directTurn(inner, step) {
     return;
   }
   if (!inner && !directTyping) {
-    directField = confirming ? 5 : mod(directField + step, directFields.length);
+    directField = confirming
+      ? 5
+      : boundedIndex(directField + step, directFields.length);
     confirming = false;
     queryText = "";
     candidates = [];
@@ -7172,14 +7227,15 @@ function turnCursor(inner, step) {
   }
   if (page === "POSITION") {
     if (inner) positionChoice();
-    else sel = mod(sel + step, prefs.refType === "WPT" ? 6 : 5);
+    else sel = boundedIndex(sel + step, prefs.refType === "WPT" ? 6 : 5);
     return;
   }
   if (page === "TRAFFIC") {
     if (inner) traffic.turn(sel, step);
     else {
-      sel = mod(sel + step, 2);
-      traffic.pending = false;
+      const next = boundedIndex(sel + step, 2);
+      if (next !== sel) traffic.pending = false;
+      sel = next;
     }
     return;
   }
@@ -7193,8 +7249,8 @@ function turnCursor(inner, step) {
             ? list[sel]
             : defaults[fieldKey()][sel];
       }
-      fieldChoice = mod(fieldChoice + step, trafficFields().length);
-    } else sel = mod(sel + step, list.length);
+      fieldChoice = boundedIndex(fieldChoice + step, trafficFields().length);
+    } else sel = boundedIndex(sel + step, list.length);
   } else if (page === "MAP") {
     const i = inner ? 1 : 0;
     mapPointer[i] = clamp(mapPointer[i] + step, -240, 240);
@@ -7203,7 +7259,10 @@ function turnCursor(inner, step) {
   } else if (page === "NAVCOM") {
     if (subpage || (!sel && inner)) {
       const list = airportChoices();
-      pick = mod((subpage ? pick : list.indexOf(navcom)) + step, list.length);
+      pick = boundedIndex(
+        (subpage ? pick : list.indexOf(navcom)) + step,
+        list.length,
+      );
       subpage = "com";
     } else changeFrequencyRow(navcom, step);
   } else if (memberGroup() === "WPT") {
@@ -7215,7 +7274,8 @@ function turnCursor(inner, step) {
       lookupError = "";
       editKnob(inner, step);
     } else if (page === "USER" && isUser(wayptID()) && sel !== -1) {
-      markPoint(pts.get(wayptID()), wayptID(), "", false, step > 0 ? 1 : 7);
+      if (step > 0) markPoint(pts.get(wayptID()), wayptID(), "", false, 1);
+      else if (returnNearest) sel = -1;
     } else if (page === "FREQUENCY") {
       changeFrequencyRow(wayptID(), step);
     } else if (inner && nameField()) {
@@ -7224,7 +7284,7 @@ function turnCursor(inner, step) {
     } else if (inner && procedurePage()) {
       pickProcedureField();
     } else if ((subpage || inner) && picker && list.length) {
-      if (subpage === "pick") pick = mod(pick + step, list.length);
+      if (subpage === "pick") pick = boundedIndex(pick + step, list.length);
       else priorPick = pick;
       subpage = "pick";
     } else {
@@ -7238,17 +7298,17 @@ function turnCursor(inner, step) {
             : page === "NDB"
               ? 1
               : list.length;
-      sel = mod(sel + step + extra, 1 + fields + extra) - extra;
+      sel = boundedIndex(sel + step + extra, 1 + fields + extra) - extra;
     }
   } else if (memberGroup() === "NRST") {
     const list = nearestRows();
     if (!list.length) return;
     if (["CENTER", "FSS"].includes(page)) {
       if (inner && !freqFocus) {
-        sel = mod(sel + step, list.length);
+        sel = boundedIndex(sel + step, list.length);
         remoteChannel = 0;
       } else {
-        const next = mod(
+        const next = boundedIndex(
           (freqFocus ? remoteChannel + 1 : 0) + step,
           (list[sel].p[6]?.length || 1) + 1,
         );
@@ -7262,12 +7322,14 @@ function turnCursor(inner, step) {
       )
         freqFocus = !freqFocus;
       else {
-        sel = mod(sel + step, list.length);
+        const next = boundedIndex(sel + step, list.length);
+        if (next === sel) return;
+        sel = next;
         freqFocus = step < 0 && !!nearFrequency(list[sel]);
       }
     }
   } else if (memberGroup() === "AUX") {
-    sel = mod(sel + step, auxItems().length);
+    sel = boundedIndex(sel + step, auxItems().length);
   }
 }
 function pageDirect() {
@@ -7661,7 +7723,7 @@ function clear() {
 function rotate(left, inner, step) {
   if (equipment.has("processor") && (left || !ui.active)) return;
   if (boot === 4 && !left && userPoints.size) {
-    userNo = mod(userNo + step, userPoints.size);
+    userNo = boundedIndex(userNo + step, userPoints.size);
     draw();
     return;
   }
@@ -7672,19 +7734,20 @@ function rotate(left, inner, step) {
     return;
   }
   if (!left && legDialog) {
-    if (!legDialog.to) legDialog.choice = mod(legDialog.choice + step, 2);
+    if (!legDialog.to)
+      legDialog.choice = boundedIndex(legDialog.choice + step, 2);
     draw();
     return;
   }
   if (!left && fplField >= 0) {
     resetBlink();
     if (inner) selectFplColumn();
-    else fplField = mod(fplField + step, planColumns().length);
+    else fplField = boundedIndex(fplField + step, planColumns().length);
     draw();
     return;
   }
   if (!left && page === "MSG") {
-    sel = mod(sel + step, Math.max(reminders.length, 1));
+    sel = boundedIndex(sel + step, Math.max(reminders.length, 1));
     draw();
     return;
   }
@@ -7713,15 +7776,19 @@ function rotate(left, inner, step) {
       : (low + mod(mhz - low + step, count)) * 1000 + (f % 1000);
   } else if (trafficPages().FPL.includes(page) && inner && !cursor) {
     const pages = trafficPages().FPL;
-    show(pages[mod(pages.indexOf(page) + step, pages.length)]);
+    const next = pages[boundedIndex(pages.indexOf(page) + step, pages.length)];
+    if (next !== page) show(next);
     cursor = false;
   } else if (page === "TRANSFER" && cursor) {
-    if (!inner) sel = mod(sel + step, 3);
-    else if (!sel) fileNo = mod(fileNo + step, files.length);
+    if (!inner) sel = boundedIndex(sel + step, 3);
+    else if (!sel) fileNo = boundedIndex(fileNo + step, files.length);
     else if (sel === 1)
       slotNo =
         1 +
-        mod(slotNo - 1 + step, Math.min(catalogCapacity, catalog.length + 1));
+        boundedIndex(
+          slotNo - 1 + step,
+          Math.min(catalogCapacity, catalog.length + 1),
+        );
   } else if (page === "FPL" && cursor && inner && !approach) {
     if (routeInfo()?.arrival || routeInfo()?.departure)
       ui.message("Flight plan", "Remove terminal procedures first");
@@ -7734,7 +7801,7 @@ function rotate(left, inner, step) {
   } else if (["FPL", "CATALOG"].includes(page) && !cursor) {
     return;
   } else if (["FPL", "REMOVE", "CATALOG", "MSG", ...procPages].includes(page)) {
-    sel = mod(sel + step, Math.max(1, entries().length));
+    sel = boundedIndex(sel + step, Math.max(1, entries().length));
   } else if (cursor) turnCursor(inner, step);
   else pageTurn(inner, step);
   draw();
@@ -8120,6 +8187,7 @@ function model(small) {
   if (compact !== small) automaticCrossfill = false;
   if (small) equipment.disconnectFifthPort();
   compact = small;
+  updatePilotGuide(small);
   applyDisplay();
   if (fplField >= 0) fplField = Math.min(fplField, planColumns().length - 1);
   if (auxItems()) sel = Math.min(sel, auxItems().length - 1);
@@ -8540,7 +8608,7 @@ function drawSelfTest(H) {
     ["TO/FR", "TO"],
     ["ANNUN", "On"],
     ["RMI", "135°"],
-    ["OBS", deg(obsCourse ?? course())],
+    ["OBS", deg(selfTestCourse())],
     ["DTK", "150°"],
   ];
   const step = (H - 54) / left.length;

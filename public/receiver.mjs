@@ -1,5 +1,8 @@
 import { menuWindow } from "./flight-display.mjs";
 // Dialogs on the receiver LCD. Parent selection and drafts survive nested lists.
+// Finite lists have end stops. Character wheels and rotary values still roll.
+export const boundedIndex = (index, length) =>
+  Math.max(0, Math.min(index, length - 1));
 const wrap = (n, m) => ((n % m) + m) % m;
 const read = (v) => (typeof v === "function" ? v() : v);
 export const action = (label, run, value = "") => ({ label, run, value });
@@ -38,7 +41,10 @@ export function choice(label, obj, key, values, changed = () => {}) {
     value: () => String(obj[key]),
     choices: values,
     turn: (d) => {
-      obj[key] = values[wrap(values.indexOf(obj[key]) + d, values.length)];
+      const next =
+        values[boundedIndex(values.indexOf(obj[key]) + d, values.length)];
+      if (next === obj[key]) return;
+      obj[key] = next;
       changed(obj[key]);
     },
   };
@@ -101,7 +107,7 @@ export class Receiver {
   current() {
     const p = this.active;
     const rows = read(p.rows);
-    p.sel = Math.min(Math.max(0, p.sel), Math.max(rows.length - 1, 0));
+    p.sel = boundedIndex(p.sel, rows.length);
     return [p, rows, rows[p.sel]];
   }
   edit(r, clear = false) {
@@ -146,16 +152,16 @@ export class Receiver {
             if (next >= 0) p.sel = next;
           }),
         ),
-        { sel: wrap(pos + d, r.choices.length) },
+        { sel: boundedIndex(pos + d, r.choices.length) },
       );
     } else if (inner && r.turn) r.turn(d);
     else {
+      const direction = Math.sign(d);
       for (let n = 0; n < Math.abs(d); n++) {
-        let count = 0;
-        do {
-          p.sel = wrap(p.sel + Math.sign(d), rows.length);
-          count++;
-        } while (rows[p.sel].disabled && count < rows.length);
+        let next = p.sel + direction;
+        while (rows[next]?.disabled) next += direction;
+        if (!rows[next]) break;
+        p.sel = next;
       }
     }
   }

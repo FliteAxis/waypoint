@@ -1,4 +1,5 @@
 // Optional GDL 88 display model. Live reports never participate in synthetic TAs.
+import { boundedIndex } from "./receiver.mjs";
 const RAD = Math.PI / 180;
 export const rings = [
   [0, 1],
@@ -236,7 +237,7 @@ export class Traffic {
   }
   turn(field, step) {
     if (this.testing) return;
-    if (!field) this.filter = wrap(this.filter + step, modes.length);
+    if (!field) this.filter = boundedIndex(this.filter + step, modes.length);
     else if (Math.abs(step) % 2) this.pending = !this.pending;
   }
   // Place every synthetic aircraft in world coordinates once. Only the

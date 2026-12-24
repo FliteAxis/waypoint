@@ -12,9 +12,9 @@ Waypoint is an independent, unofficial project. It is not affiliated with, spons
 
 ## Web edition
 
-[Open Waypoint in your browser](https://fliteaxis.github.io/waypoint/) · [Safety and legal notices](NOTICES.md)
+[Open Waypoint in your browser](https://waypoint.fliteaxis.app/) · [Safety](https://waypoint.fliteaxis.app/safety.html) · [Legal](https://waypoint.fliteaxis.app/legal.html)
 
-The [static web build](DISTRIBUTION.md#github-pages) runs on GitHub Pages at a dedicated host or under a path such as `/waypoint/`. It includes a snapshot of FAA and USGS data, simulated traffic and both receivers. Use **Safety & legal** in the header for the notices. Use a local installation for live traffic, API keys and on-demand terrain downloads.
+The [static web build](DISTRIBUTION.md#github-pages) runs on GitHub Pages at a dedicated host or under a path such as `/waypoint/`. It includes a snapshot of FAA and USGS data, simulated traffic and both receivers. The footer and **Control guide** link directly to Garmin’s [430W manual](https://static.garmin.com/pumac/190-00356-00_K.pdf) or [530W manual](https://static.garmin.com/pumac/190-00357-00_K.pdf) for the selected model. The footer also links to separate **Safety** and **Legal** pages. Each opens in a new tab so you can keep your session. Use a local installation for live traffic, API keys and on-demand terrain downloads.
 
 ## Install or run with Docker
 
@@ -34,7 +34,7 @@ Local installations need an internet connection for the first FAA and USGS impor
 
 ## License and contributions
 
-The original trainer code is available under the [MIT license](LICENSE). Third-party materials, including data and product names, retain their own terms. Waypoint is independent of Garmin. See [notices](NOTICES.md), [contributing](CONTRIBUTING.md), and [security reporting](SECURITY.md).
+The original trainer code is available under the [MIT license](LICENSE). Third-party materials, including data and product names, retain their own terms. Waypoint is not affiliated with Garmin. See [notices](NOTICES.md), [contributing](CONTRIBUTING.md), and [security reporting](SECURITY.md).
 
 ## Run from source
 
@@ -60,7 +60,7 @@ The checklist can also be opened directly from [public/walkthrough.html](public/
 
 Compare the [two MSG displays and recovery exercises](screenshots/receiver/messages.md). In the trainer, MSG flashes above the key for an unread message. Reduced motion keeps it steady. Press MSG to read, turn the right knob to scroll, and press MSG again to return to the interrupted page or entry. MENU → Clear messages removes the review history while retaining active equipment faults.
 
-Open **Signals → Equipment faults**. From the first row of Signals, turn the large right ring two clicks counterclockwise and press ENT. Select a group, then a condition. Use the same row to restore it or select **Restore equipment** at the bottom of the group list. Reset and a power cycle clear the equipment exercises. The trainer uses synthetic conditions and has no access to an aircraft or its radios.
+Open **Signals → Equipment faults**. From the first row of Signals, turn the large right ring clockwise to **Equipment faults** and press ENT. Select a group, then a condition. Use the same row to restore it or select **Restore equipment** at the bottom of the group list. Reset and a power cycle clear the equipment exercises. The trainer uses synthetic conditions and has no access to an aircraft or its radios.
 
 | Exercise | What to look for |
 | --- | --- |
@@ -86,7 +86,7 @@ When a saved identifier disappears from the loaded database, FPL retains the slo
 
 ## Practice
 
-- **Startup** opens the welcome screen. Press ENT through the database page to the panel test. From OK, turn the large right knob to set fuel capacity, fuel on board and flow or open Checklists. ENT on OK starts a brief simulated acquisition and opens Map.
+- **Startup** opens the welcome screen. Press ENT through the database page to the panel test. Open **Instruments** to check for half-left and half-up deflection, TO and both flags out of view. Turn the large right knob counterclockwise from OK to set fuel capacity, fuel on board and flow or open Checklists. ENT on OK starts a brief simulated acquisition and opens Map.
 - Start paused between Aurora and Chicago Executive, continuing to Waukegan. Select Run and increase the time multiplier to see automatic sequencing. Flight settings can reposition the simulated aircraft at a named waypoint or change speed and track.
 - Press Direct-To, type KMDW, press ENT twice and inspect the new leg. Direct-To → MENU → Cancel Direct-To NAV? → ENT resumes the closest continuous leg of the saved route. Use the right knob or arrow keys to move through lists.
 - To practice without typing, press Direct-To and turn the small right ring clockwise one click for K. Turn the large right ring one click to the right to move to the next letter. Use the small ring to change that letter. The suggested identifier updates after each click. Verify the identifier and facility before pressing ENT to review, then ENT to activate. Try the [Portland walkthrough on both units](XPLANE.md).
@@ -96,7 +96,7 @@ When a saved identifier disappears from the loaded database, FPL retains the slo
 - Save the enroute portion with FPL → MENU → Copy Flight Plan? → ENT. Check the target slot, select Yes? and press ENT again. The trainer asks separately before overwriting a plan. From FPL with the cursor off, turn the inner ring for the catalog. Push the right knob, highlight a plan and press ENT to **review or edit** the stored copy. To navigate the saved route, highlight it in the catalog and use **MENU → Activate Flight Plan? → ENT**. This replaces the active plan and starts navigation to the first fix.
 - To build a stored plan, use Catalog → MENU → Create New FPL? → ENT. Turn the small right ring or type to insert before the highlighted fix, then press ENT. Use the blank last row to append. ENT on a populated row starts a replacement. CLR on a fix opens a removal prompt. Move up from the first row to edit the comment. Push the right knob to return to the catalog. Accepted changes are saved locally. An empty new plan is discarded.
 - Both models reserve 00 for active navigation and store plans 01–19, up to 100 identifiers per route. Routes saved by older versions beyond slot 19 remain accessible. Adding a plan requires an available slot. Reset keeps saved routes. See the [400W catalog](https://static.garmin.com/pumac/190-00356-00_K.pdf#page=77) and [500W catalog](https://static.garmin.com/pumac/190-00357-00_K.pdf#page=75).
-- Hold CLR to see Default NAV. The right outer ring selects NAV, WPT, AUX and NRST. The inner ring selects a page within the group. The filled square marks the current page.
+- Hold CLR to see Default NAV. The right outer ring selects NAV, WPT, AUX and NRST. The inner ring selects a page within the group. The filled square marks the current page. Groups, pages and menus stop at the first and last items. Reverse the knob to go back.
 - Try the FAA sectional near Chicago. Zoom in for readable features. Gray or black margins indicate missing coverage. Disable the overlay for the vector view.
 
 ## Bezel and page controls
@@ -277,3 +277,7 @@ Display proportions follow Garmin's [500W guide](https://static.garmin.com/pumac
 The trainer uses true tracks, fixed groundspeed, no wind and local map projections. It models the vertical path geometrically from the coded crossing altitude and angle. The Signals menu injects simulated failures. Loss of WAAS removes simulated LPV vertical guidance. The premature-descent exercise interpolates the [400W guide diagram](https://static.garmin.com/pumac/190-00356-00_K.pdf#page=58) over sampled terrain. Real receiver integrity, RF propagation, active traffic surveillance and certified TAWS behavior are outside the model. SID and STAR segments use named fixes with explicit suspensions for manual or unsupported legs. Radio tuning supports 25 kHz and 8.33 kHz COM channel selection and 50 kHz VLOC steps. Audio is synthetic.
 
 Auto altitude initializes at an exercise altitude on activation. It tracks a simplified final profile and assumes 600 ft/min for the missed climb. It does not solve a complete altitude profile or enforce all crossing constraints. A MAP pause, automatic steering and manual proximity sequencing are training aids. Ordinary waypoint turns can be instantaneous. Reversals and holds approximate standard-rate turns with a 25° nominal bank limit. The initial circuit uses direct, parallel or teardrop sectors based on arrival track and turn direction. Course intercepts, turn limits and timed legs are approximate. The trainer does not evaluate protected airspace, obstacle clearance, minimums or aircraft performance. Never use for operational guidance.
+
+## Planned improvements
+
+A full-screen view for both receivers will keep the controls and optional CDI accessible during practice.

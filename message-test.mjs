@@ -60,12 +60,12 @@ try {
     };
     await step(small ? "#small" : "#big", /^MAP /);
     const fault = (group, item) =>
-      "#receiver l2 e " +
+      "#receiver r16 e " +
       (group ? "r" + group : "") +
       " e " +
       (item ? "r" + item : "") +
       " e";
-    const restore = "#receiver l2 e l e";
+    const restore = "#receiver r16 e r6 e";
     const filter = () => display.evaluate((el) => el.style.filter);
     scenario = "MSG interrupt, scrolling, acknowledgement and clearing";
     await step(
@@ -128,7 +128,7 @@ try {
     await step("MSG " + restore + " MSG #menu e", /No new messages/);
     await step("MSG", /^FPL .*cursor 2/);
     scenario = "Airspace details";
-    await step("#reset l d /", /Airspace DPA AHEAD/, /00:17/);
+    await step("#reset r3 u7 /", /Airspace DPA AHEAD/, /00:17/);
     await step(
       "e",
       /CLASS D Done/,
@@ -166,20 +166,20 @@ try {
       /COM transmitter power has been reduced.*MIC TX .*COM reduced power/,
     );
     await step(
-      "MSG #reset #receiver l e r2 e MSG",
+      "MSG #reset #receiver r17 e r2 e MSG",
       /COM remote transfer key is stuck/,
     );
     await step(
-      "MSG #receiver l e e MSG",
+      "MSG #receiver r17 e e MSG",
       /COM 121800 120900 .*COM remote key released/,
     );
-    await step("MSG #receiver l e e", /COM 120900 121800/);
-    await step("#receiver l e r3 e MSG", /VLOC remote transfer key is stuck/);
+    await step("MSG #receiver r17 e e", /COM 120900 121800/);
+    await step("#receiver r17 e r3 e MSG", /VLOC remote transfer key is stuck/);
     await step(
-      "MSG #receiver l e r e MSG",
+      "MSG #receiver r17 e r e MSG",
       /VLOC remote key released.*VLOC 113000 108400/,
     );
-    await step("MSG #receiver l e r e", /VLOC 108400 113000/);
+    await step("MSG #receiver r17 e r e", /VLOC 108400 113000/);
     scenario =
       "Land data loss leaves route and radios, terrain layers fail separately";
     await step("#reset " + fault(1, 0), /^MAP to KPWK .*NO MAP/);
@@ -198,7 +198,7 @@ try {
     await p.selectOption("#trafficSource", "sim");
     await step("#trafficApply", /^TRAFFIC .*ADS ON .* [1-9] targets/);
     await step(fault(0, 2), /targets No traffic alerts (?!.*\bTA\b)/);
-    await step("r2 d", /^ADSB .*STATUS NO ALERTING/);
+    await step("r2 u4", /^ADSB .*STATUS NO ALERTING/);
     await step(
       restore + " " + fault(0, 3),
       /RECEIVER ADS ON .*OUTPUT TX FAILED/,
@@ -246,7 +246,7 @@ try {
     scenario =
       "RS-232 port count and ten second timeouts, including reset cancellation";
     await step(
-      "#reset #receiver l2 e r4 e l",
+      "#reset #receiver r16 e r4 e " + (small ? "r5" : "r6"),
       small ? /RS-232 #4 OK/ : /RS-232 #5 OK/,
     );
     await step("e", /^MAP (?!.*Unread MSG)/);
@@ -321,9 +321,9 @@ try {
     await step(restore, /Service LNAV/);
     assert.match(await needle(), /Vertical deviation/);
     scenario = "Remote NRST is independent of the bezel";
-    await step("#reset #receiver l e r5 e MSG", /NRST key stuck/);
-    await step("MSG #receiver l e r4 e MSG", /NRST key released/);
-    await step("MSG #receiver l e r4 e", /^NRST /);
+    await step("#reset #receiver r17 e r5 e MSG", /NRST key stuck/);
+    await step("MSG #receiver r17 e r4 e MSG", /NRST key released/);
+    await step("MSG #receiver r17 e r4 e", /^NRST /);
     scenario = "Card integrity fault, limited mode and recovery";
     await step(
       "#reset .card1 #cardPower #badNav #cardPower e",

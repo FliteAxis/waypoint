@@ -3,8 +3,45 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { geometry, daylight, sky, airData } from "./public/planning.mjs";
 import { morse } from "./public/controls.mjs";
+import { Receiver, choice } from "./public/receiver.mjs";
 import { obstacleIndex, auxLists } from "./public/pages.mjs";
 import { terminalPath, branches, assemble } from "./public/routes.mjs";
+// Both rings respect the first and last selectable rows, even during a fast drag.
+for (const inner of [true, false]) {
+  const menu = new Receiver();
+  const skip = { disabled: true };
+  menu.menu("Test", [skip, { label: "A" }, skip, { label: "B" }, skip], {
+    sel: 1,
+  });
+  for (const [turn, expected] of [
+    [-1, 1],
+    [8, 3],
+    [1, 3],
+    [-8, 1],
+  ]) {
+    menu.turn(inner, turn);
+    assert.equal(menu.active.sel, expected);
+  }
+}
+{
+  const menu = new Receiver(),
+    draft = { unit: "NM" };
+  let changes = 0;
+  const row = choice("Distance", draft, "unit", ["NM", "KM"], () => changes++);
+  menu.open("Units", [row]);
+  menu.turn(true, -1);
+  assert.equal(changes, 0);
+  menu.turn(true, 3);
+  menu.turn(true, 1);
+  assert.equal(draft.unit, "KM");
+  assert.equal(changes, 1);
+  menu.active.selectChoices = true;
+  menu.turn(true, 1);
+  assert.equal(menu.active.sel, 1);
+  menu.turn(false, -3);
+  menu.enter();
+  assert.equal(draft.unit, "NM");
+}
 const load = (k) => JSON.parse(readFileSync("public/" + k + ".json"));
 const nav = load("nav"),
   db = load("procedures"),
@@ -104,7 +141,7 @@ try {
     await p.waitForSelector('article canvas[aria-label^="MAP "]');
     await steps(id + " #reset #startup e", /Database Confirmation/);
     await snap("database");
-    await steps("e r :64 e r2 e e", /^SAT .*Acquiring/);
+    await steps("e l5 :64 e r2 e e", /^SAT .*Acquiring/);
     await steps("#reset r2 / e r3", /FOB 64.0 GAL/);
     await steps("#reset - #menu", /Page Menu Change Fields/);
     await steps("e + e / #menu + e", /^NAV /, model === 430 ? /DIS/ : /DTK/);
@@ -194,10 +231,10 @@ try {
     );
     await steps("#reset r +9 #menu + e :TEST1 e r", /REF WPT/);
     await snap("create-user");
-    await steps(":OBK e :090 e :12 e l5 e", /^USER /, /TEST1/);
+    await steps(":OBK e :090 e :12 e r3 e", /^USER /, /TEST1/);
     await p.reload();
     await p.waitForSelector('article canvas[aria-label^="MAP "]');
-    await steps(id + " #reset l +4", /^N_USER /, /TEST1/);
+    await steps(id + " #reset r3 +4", /^N_USER /, /TEST1/);
     await steps("#reset #direct r2 :WAUKEGAN e", /Confirm KUGN/, /Activate/);
     await snap("direct");
     await steps("e #direct #menu e", /^MAP to KPWK/);
@@ -208,8 +245,8 @@ try {
       /Search Results/,
       /KUGN/,
     );
-    await steps("#reset #direct :KUGN #menu -2 e :045 e e e", /^MAP to KUGN/);
-    await steps("#reset #direct :OBK #menu - e r3 e", /^MAP to OBK/);
+    await steps("#reset #direct :KUGN #menu +3 e :045 e e e", /^MAP to KUGN/);
+    await steps("#reset #direct :OBK #menu +4 e r3 e", /^MAP to OBK/);
     await p.selectOption("#rate", { index: 4 });
     await steps("#play");
     for (let count = 0; count < 80; count++) {
@@ -256,23 +293,23 @@ try {
       1,
     );
     await steps(
-      "#reset #direct :KUGN e e PROC + e e e r2 e - e",
+      "#reset #direct :KUGN e e PROC + e e e r2 e +11 e",
       /^FPL /,
       /CHZHD STAR/,
     );
-    await steps("#reset PROC + e e e r2 e -2", /GOPAC3/, /TAAIL/);
+    await steps("#reset PROC + e e e r2 e +10", /GOPAC3/, /TAAIL/);
     await snap("arrival");
     await steps("+ e", /^FPL /, /CHZHD STAR/);
     await steps("#reset PROC +2 e l :KUGN e e e r2 e", /JORJO5/, /JILYN/);
     await snap("departure");
-    await steps("- e", /^FPL .*man seq SUSP/, /man seq.*JILYN/i);
+    await steps("+9 e", /^FPL .*man seq SUSP/, /man seq.*JILYN/i);
     assert.match(await p.textContent("#lesson"), /SUSP/);
     await steps("FPL", /^MAP .*man seq SUSP/, /man seq/i);
     await steps("-", /^NAV .*man seq SUSP/, /man seq/i);
     await steps("OBS", /^NAV (?!.*man seq SUSP)/, /JILYN/);
     assert.doesNotMatch(await p.textContent("#lesson"), /SUSP/);
     await steps(
-      "#reset l - / e",
+      "#reset r3 +7 / e",
       /CLASS .*Done/,
       /CONTROLLING AGENCY .*STATUS VERT LIMITS/,
     );

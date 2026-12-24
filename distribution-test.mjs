@@ -22,12 +22,8 @@ try {
   const setup = p.locator("#install");
   await setup.getByText("Installed", { exact: true }).waitFor();
   assert.ok(await setup.evaluate((el) => el.scrollWidth <= el.clientWidth));
-  const notices = p.locator("#notices");
-  await setup.locator("[data-notices]").click();
-  assert.ok(await notices.isVisible());
-  assert.ok(await notices.evaluate((el) => el.scrollWidth <= el.clientWidth));
-  await p.keyboard.press("Escape");
-  assert.ok(!(await notices.isVisible()));
+  assert.match(await setup.innerText(), /Not affiliated with Garmin/);
+  assert.equal(await setup.locator(".notice-links a").count(), 2);
   await p.keyboard.press("Escape");
   assert.ok(await setup.isVisible());
   faa = "incomplete";
@@ -52,18 +48,32 @@ try {
       await warning.innerText(),
       /Training only · Not for navigation/,
     );
-    await warning.click();
-    const text = await notices.innerText();
-    assert.match(text, /not affiliated with.*Garmin/);
-    assert.match(text, /no flight time, training or currency credit/);
-    assert.match(text, /disclaim liability/);
-    assert.match(text, /Waypoint GNS Trainer contributors/);
-    await notices.getByRole("button", { name: "Close", exact: true }).click();
-    assert.ok(!(await notices.isVisible()));
+    assert.match(await warning.innerText(), /Not affiliated with Garmin/);
+    assert.equal(await p.locator("header a").count(), 0);
+    for (const title of ["Safety", "Legal"]) {
+      const link = p.locator(".site-footer").getByRole("link", { name: title });
+      const [tab] = await Promise.all([p.waitForEvent("popup"), link.click()]);
+      await tab.waitForLoadState();
+      assert.equal(await tab.innerText("h1"), title);
+      assert.ok(
+        await tab.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      const text = await tab.innerText("main");
+      if (title === "Safety") {
+        assert.match(text, /no flight time, training or currency credit/);
+        assert.match(text, /Simulation limits/);
+      } else {
+        assert.match(text, /not affiliated with Garmin/);
+        assert.match(text, /disclaim liability/);
+        assert.match(text, /Waypoint GNS Trainer contributors/);
+        assert.equal(await tab.locator("main a:visible").count(), 0);
+      }
+      await tab.close();
+    }
   }
   await p.click("#help");
-  await p.click("#guide [data-notices]");
-  await notices.locator(".close").click();
   assert.ok(await p.locator("#guide").isVisible());
   assert.deepEqual(errors, []);
   console.log("First boot, retry state and map startup passed");

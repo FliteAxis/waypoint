@@ -99,6 +99,9 @@ try {
         "AIRSPACE",
       ],
     ];
+    await outer(-1);
+    await inner(-1);
+    await check(/^NAV /);
     for (const pages of stacks) {
       for (const name of pages) {
         await check(new RegExp("^" + name + " "));
@@ -124,11 +127,11 @@ try {
         if (process.env.ALL) await shot(model + "-" + name.toLowerCase());
         await inner();
       }
+      await check(new RegExp("^" + pages.at(-1) + " "));
+      for (let i = 0; i < pages.length; i++) await inner(-1);
       await check(new RegExp("^" + pages[0] + " "));
       await outer();
     }
-    await check(/^NAV /);
-    await outer(-1);
     await check(/^NRST /);
     await push("right");
     await outer();
@@ -148,8 +151,9 @@ try {
     await check(/^MAP /);
     await click("#reset");
     await hold("#clear", 1000);
-    if (small) await inner(-1);
-    else await click("footer button:nth-child(5)");
+    if (small) {
+      for (let n = 0; n < 6; n++) await inner();
+    } else await click("footer button:nth-child(5)");
     await check(/^VNAV /);
     await push("right");
     await outer();
@@ -167,6 +171,12 @@ try {
     await click("footer button:nth-child(4)");
     await inner();
     await check(/^CATALOG /);
+    await inner();
+    await check(/^CATALOG /);
+    await inner(-1);
+    await inner(-1);
+    await check(/^FPL /);
+    await inner();
     await click("footer button:nth-child(4)");
     await check(/^RUNWAY /);
     if (!small) {
@@ -216,9 +226,10 @@ try {
     await push("right");
     await inner();
     await check(/ com$/);
-    await inner(-1);
+    // KUGN is the last airport. Another clockwise detent must leave it selected.
+    await inner();
     await key("Enter");
-    await check(/cursor 1/);
+    await check(/cursor 1 KUGN/);
     await outer();
     await key("Enter");
     await check(/COM 121800 121650/);
@@ -273,7 +284,13 @@ try {
       await key("Enter");
     await check(/Database Confirmation/);
     await key("Enter");
-    await check(/Instrument Panel Self-Test/);
+    await check(/Instrument Panel Self-Test OK/);
+    await outer();
+    await check(/Self-Test OK/);
+    for (let i = 0; i < 6; i++) await outer(-1);
+    await check(/Self-Test CAP/);
+    for (let i = 0; i < 5; i++) await outer();
+    await check(/Self-Test OK/);
     await key("Enter");
     await check(/^SAT .*Acquiring/);
     await p.clock.fastForward(5000);

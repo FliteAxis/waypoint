@@ -99,12 +99,12 @@ export function drawIndicator(
     label(s, x, y + 1, 22, color);
   };
   if (!offline)
-    lamp(source, -71, -72, 72, source === "GPS" ? "#8cfa79" : amber, "#080b09");
+    lamp(source, -85, -74, 68, source === "GPS" ? "#8cfa79" : amber, "#080b09");
   if (lateral === null) lamp("NAV", 70, -69, 63, ivory, "#af2c25");
   else if (sense) {
     const to = sense === "TO";
-    triangle(70, to ? -95 : -45, to ? 18 : -18, ivory);
-    label(sense, 70, to ? -59 : -81, 21, ivory);
+    triangle(70, to ? -108 : -45, to ? 18 : -18, ivory);
+    label(sense, 70, to ? -72 : -81, 21, ivory);
   }
   if (vertical === null) lamp("GS", 71, 71, 52, ivory, "#af2c25");
   const travel = (v) => Math.max(-1.14, Math.min(1.14, v)) * 105;

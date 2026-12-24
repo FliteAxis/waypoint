@@ -70,32 +70,12 @@ header button {
   line-height: 1.55;
   text-align: right;
   font-weight: 450;
-  text-underline-offset: 3px;
+  color: #bdcad8;
 }
 #safety b {
   display: block;
   color: #ffcd86;
   letter-spacing: 0.3px;
-}
-#notices h3:first-of-type {
-  color: #ffcd86;
-}
-#notices {
-  max-width: min(92%, 660px);
-}
-#notices p {
-  margin: 6px 0 12px;
-}
-#notices a,
-dialog [data-notices] {
-  color: #82e5eb;
-  text-underline-offset: 3px;
-}
-dialog [data-notices] {
-  display: block;
-  text-align: left;
-  padding: 4px 0;
-  text-decoration: underline;
 }
 @media (max-width: 800px) {
   header span {
@@ -182,12 +162,31 @@ time {
 #layer {
   border: 1px solid #41505d;
 }
-main p {
+.site-footer {
+  padding: 0 10px 12px;
+  text-align: center;
+}
+.site-footer span {
+  text-transform: uppercase;
   text-align: center;
   color: #8a9aab;
   font: 11px monospace;
-  letter-spacing: 1.6px;
-  margin: 22px;
+  letter-spacing: 1.3px;
+}
+.notice-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.notice-links a {
+  color: #95dcd9;
+  padding: 12px;
+  font: 500 14px/20px system-ui;
+  text-underline-offset: 3px;
+}
+.notice-links a:hover {
+  color: #fff;
 }
 dialog {
   color: #ccd8e5;
@@ -726,6 +725,8 @@ main:has(#instruments:not([hidden])) .transport {
 }
 
 #guide a {
+  display: block;
+  padding: 6px 0;
   color: #82e5eb;
   text-underline-offset: 3px;
 }

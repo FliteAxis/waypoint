@@ -204,7 +204,7 @@ try {
     await step(".card1 #cardPower #terrainCard " + powerUp, /^SAT /);
     await p.clock.fastForward(4600);
     await step("FPL u", /^CATALOG .*KARR \/ KUGN/);
-    await step("u", /^FPL /);
+    await step("d", /^FPL /);
     await step(".card1 #leftSlot", /^Data card removed/);
     await p.clock.fastForward(29000);
     await step("", /^Data card removed/);
@@ -280,9 +280,9 @@ try {
       small ? "#reset r2 u2 / e r3" : "#reset r2 u2 / e r8",
       /RESTRICTED Off/,
     );
-    await step("u e #reset", /^MAP /);
+    await step("d e #reset", /^MAP /);
     await setFlight(120, 4500, "SHLTZ");
-    await step("l d /", /Airspace R-6903 INSIDE/);
+    await step("r3 u7 /", /Airspace R-6903 INSIDE/);
     await step("e", /RESTRICTED Done/, /FL450/);
     await snapshot("sua");
     await step("r e", /R-6903 Frequencies Done/, /NO FREQ DATA/);
@@ -315,7 +315,7 @@ try {
         }
         return [red, water, roads];
       });
-    await step("#reset #menu e r6 e u e #reset", /^MAP /);
+    await step("#reset #menu e r6 e d e #reset", /^MAP /);
     await setFlight(120, 4500, "SHLTZ");
     await step("c c", /Declutter 2/);
     assert((await rendered())[0] > 20);
@@ -336,7 +336,9 @@ try {
     await step("#in #in #in", /Range 1000 FT .*NO MAP/);
     scenario = "Grid altitude, units and nearest airport criteria";
     await step(
-      small ? "#reset d #menu e d2 e d2 e /" : "#reset d #menu e d3 e d e /",
+      small
+        ? "#reset d #menu e u11 e u11 e /"
+        : "#reset d #menu e u10 e u12 e /",
       /^NAV /,
       /MSA 3200 FT ESA 3500 FT/,
     );
@@ -346,8 +348,8 @@ try {
       small ? "#reset r2 u3 / r e" : "#reset r2 u2 / r4 e",
       /SURFACE Any/,
     );
-    await step("d e", /MIN LENGTH 0/, /Water/);
-    await step(":1000 e #reset l /", /Airport IN7/);
+    await step("u3 e", /MIN LENGTH 0/, /Water/);
+    await step(":1000 e #reset r3 /", /Airport IN7/);
     await step(
       small ? "#reset r2 u3 / r e #menu e" : "#reset r2 u2 / r4 e #menu e",
       /SURFACE Any/,
@@ -406,7 +408,7 @@ try {
     scenario = "Palmdale VOR 25 distance leg and course to altitude";
     await step("#reset #direct :KPMD e e", /MAP to KPMD/);
     await setFlight(150, 5200, "PMD");
-    await step("PROC e d e u e u e", /FPL to PMD .*APR/);
+    await step("PROC e u2 e u e u e", /FPL to PMD .*APR/);
     await step("FPL #vloc CDI #play", /^MAP /);
     await until(/MAP to D13\.5 /);
     await step("#play FPL", /^FPL /, /D13.5/);
@@ -425,7 +427,7 @@ try {
       "#reset #receiver r13 e r2 e #menu e r9 e r3",
       /WIND VECTOR Off/,
     );
-    await step("u e c c c", /Wind 270 \/ 15 kt/);
+    await step("d e c c c", /Wind 270 \/ 15 kt/);
     await step("/", /Pointer MAP PNT/);
     for (
       let i = 0;
@@ -441,11 +443,11 @@ try {
     await step("", /Create User Waypoint/, /USR [A-Z]+/);
     scenario = "Inline user waypoint editing";
     await step(
-      "#reset / e r :USR01 e",
+      "#reset / e l7 :USR01 e",
       /Create User Waypoint Create/,
       /USR USR01/,
     );
-    await step("e r d / :USR01 e r5", /Modify User Waypoint LAT N41/);
+    await step("e r u9 / :USR01 e r5", /Modify User Waypoint LAT N41/);
     await step("u r u", /LAT S51/);
     await step("c :42.5 e", /LON W088/);
     await step(":-181 e", /INVALID LON/);
@@ -478,7 +480,7 @@ try {
         Math.abs(saved[2] + 87.68178) < 0.00001,
     );
     await step(
-      "#reset #direct :USR01 e e r d / :USR01 e r c",
+      "#reset #direct :USR01 e e r u9 / :USR01 e r c",
       /REF WPT PPOS/,
       /P.POS/,
     );
@@ -543,7 +545,7 @@ try {
     await step(":120 e r2 :100 e", /DENS ALT .* M/, /TAS [0-9]+ KMH/);
     await step("#reset r2 / e r3", /FOB 40.0 IMP GAL/);
     await step(units + " r6 u2 e #reset r2 / e r3", /FOB 130.6 KG AVGAS/);
-    const vnav = small ? "#reset d2" : "#reset VNAV";
+    const vnav = small ? "#reset u5" : "#reset VNAV";
     await step(vnav, /^VNAV /, /457 M .*0.0 KM .*2.0 M\/S/);
     await step("/ u d r4 u e", /Target 1502/, /458 M/);
     await step(units + " #menu e #reset r2 / e r3", /FOB 48.0 GAL/);
@@ -558,7 +560,7 @@ try {
         new RegExp("MAP to " + airport),
       );
       await setFlight(150, 4000, airport);
-      await step("PROC e d", procedure);
+      await step(airport === "KCCR" ? "PROC e u2" : "PROC e u6", procedure);
       await step("e e u e #vloc #play", new RegExp("VTF .*VLOC " + channel));
       await until(/Service APR/);
       for (let j = 0; j < 5; j++) await p.clock.fastForward(500);
@@ -579,11 +581,11 @@ try {
     assert.equal(await p.textContent("#mode"), "SELECT VLOC");
     await step("CDI", /Service LNAV/);
     await vertical(true);
-    await step("#play #receiver d e e", /Service LNAV/);
+    await step("#play #receiver u5 e e", /Service LNAV/);
     assert.match(await p.textContent("#mode"), /LOC .*G\/S FLAG/);
     await vertical(false);
     await step("MSG", /G\/S has failed/);
-    await step("MSG #receiver u e e", /Service LNAV/);
+    await step("MSG #receiver d5 e e", /Service LNAV/);
     await vertical(true);
     await step("#receiver r15 e r7 e", /VLOC FAIL.*Service LNAV/);
     await vertical(false);

@@ -349,8 +349,7 @@ try {
         for (let pass = 0; pass < 2; pass++) {
           await click("receiver");
           for (const k of [
-            "ArrowLeft",
-            "ArrowLeft",
+            ...Array(16).fill("ArrowRight"),
             "Enter",
             "ArrowRight",
             "ArrowRight",
