@@ -1,0 +1,18 @@
+services:
+  trainer:
+    image: waypoint-gns:local
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:8430:8430"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    volumes:
+      - trainer-data:/var/lib/waypoint
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 15s
+volumes:
+  trainer-data:

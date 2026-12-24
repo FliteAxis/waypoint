@@ -1,0 +1,70 @@
+name: Build and test Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freeze:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Freeze Windows application
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-build.txt
+          python packaging_tools/desktop.py --freeze-only
+          tar -cf payload.tar -C build/desktop bundle Waypoint.ico
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-payload
+          path: payload.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  package:
+    needs: freeze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-payload
+      - name: Assemble x64 MSI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends wixl
+          mkdir -p build/desktop
+          tar -xf payload.tar -C build/desktop
+          python3 packaging_tools/msi.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: waypoint-windows-x64
+          path: dist/*.msi*
+          if-no-files-found: error
+
+  install:
+    needs: package
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: waypoint-windows-x64
+          path: dist
+      - name: Verify, install, launch and uninstall MSI
+        run: ./packaging_tools/test-windows.ps1

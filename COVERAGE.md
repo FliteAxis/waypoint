@@ -1,0 +1,97 @@
+# GNS 430W and 530W simulator coverage
+
+This is a browser training model. Never use its data, procedures, indications or calculations for flight. The browser models the panel controls and simulates the aircraft. It does not execute Garmin firmware.
+
+The default configuration is a WAAS unit. Traffic optionally models the [GDL 88 display interface](https://static.garmin.com/pumac/190-00356-30_M.pdf#page=81). The [400W Rev K guide](https://static.garmin.com/pumac/190-00356-00_K.pdf) and [500W Rev K guide](https://static.garmin.com/pumac/190-00357-00_K.pdf) provide the page organization. See the [X-Plane walkthrough](XPLANE.md) for both simulator panels and the [cockpit video review](VIDEO.md) for observations of installed receivers. Verification on physical receivers remains open.
+
+The display uses original grid lettering. The active plan shows four rows and two configurable data columns on the 430W, six rows and three columns on the 530W. The active-leg bracket, short Direct-To arrow, blank strokes, cursor, scroll indicators and confirmation windows were compared with the guide images. The trainer keeps its local crossfill option available. Menu availability, symbols, color, type, map labels and timing can differ from a particular hardware installation.
+
+[Browse the screenshot gallery](screenshots/receiver/README.md) · [Compare the new workflows on both units](screenshots/receiver/systems.md)
+
+[Manual walkthrough and known differences](MANUAL.md)
+
+## How to explore
+
+The large right ring changes page groups and the small ring moves the white square within a group. Press the center to select fields. In a form use the large ring for fields, the small ring for values, ENT to accept and CLR to back up. The keyboard equivalents are left and right, up and down, slash, Enter and Escape. MENU is specific to the current page.
+
+| Area | Working in the browser | Differences and limits |
+| --- | --- | --- |
+| Power and bezel | Startup, database confirmation, fuel settings and checklist access during self-test, accelerated satellite acquisition, power cycling, two independently controlled rings and push switches on both lower knobs, radio transfer keys, virtual data cards and long presses | The browser opens in a paused flight. The startup checks are scripted. Fonts, cursor timing, scrolling and popup layout approximate the LCD. |
+| COM and VLOC | Active and standby, radio selection, tuning steps, emergency shortcut, volume, squelch, synthetic Morse ID, standby loading from frequency lists | Signals use the local database and distance thresholds. No transmission, voice, propagation or actual station reception. |
+| 530W VLOC window | VOR radial and distance, localizer identity, airport and runway, or a configurable navigation field | The optional traffic watch shows a 6 NM thumbnail. The 430W uses the smaller radio column. |
+| NAV | Default NAV, Map, Terrain, NAVCOM, Satellite Status, editable fields including MSA and ESA, restore defaults | Grid altitude estimates use sampled corridors and depend on coverage. The 430W adds Position and VNAV in NAV. The 530W uses its own VNAV key. Units and magnetic references are implemented on selected fields. Some fields explicitly use true degrees, feet, knots or nautical miles. |
+| Map | North, track or desired-track up, range, auto zoom, pan, measure, declutter, named roads, water, railroads, boundaries, aviation layers, optional wind vector, track history, airspace review, user fixes | The extra Chicago sectional is north up. Vector features are simplified. The pointer searches nearby database points. |
+| Traffic | Optional NAV scope and AUX status, six ranges, four altitude filters, standby, self-test, map overlay and thumbnails, four encounters, local traffic and live snapshots from adsb.lol, Flightradar24 or FlightAware AeroAPI | Up to eight targets. Simulated advisories use a simplified projection. Live coverage is incomplete and delayed, with no conflict alerts. No ADS-B Out, radio interface, TCAS commands or audio alerts. |
+| Terrain | Track-up 360° and 120° views, seven ranges, aviation overlay, GSL, US obstacles, simulated terrain and obstacle alerts, inhibit and local grid downloads | USGS 30 arc-second base with 3 arc-second detail where installed. Hatching indicates missing data. The trainer samples a straight corridor out to 60 seconds, including its edges 0.08 NM either side. Runway suppression requires a coded threshold. Warning timing and premature-descent checks are approximate. This is not certified TAWS. |
+| Direct-To | Identifier, airport name or city, active plan, nearest airport, map pointer, course, cancel, hold at a waypoint | Search ranking and duplicate handling differ. A manually entered destination creates a diversion. Select the FPL field to keep sequencing on the active route. |
+| WPT | Airport location, independent runway diagram zoom, frequency tuning, next and destination airport shortcuts, approach with WAAS channel lookup, arrival, departure, intersection, NDB, VOR and user waypoint | US public airport index. ICAO identifiers take precedence. Some duplicate navaid identifiers and procedure-only fixes cannot be selected. |
+| User waypoints | Present position, map pointer, inline position editing with both rings, radial and distance from a fix or PPOS, view, edit, delete, protect in-use fixes | Stored locally, up to 1,000. Unspecified references use nearby VORs. A radial definition keeps the first reference ID. The temporary second reference is discarded. Radial and distance are derived again from stored coordinates. |
+| NRST | Airports, intersections, NDBs, VORs, user waypoints, centers, flight service and airspace. Airport criteria, frequency tuning and waypoint detail | Airspace covers simplified B, C, D and special-use polygons. Warnings use the sector bounds, vertical buffer and a straight ten-minute projection. Some areas include agency names and published hours. Optional warning switches leave prohibited-area messages enabled. Associated airport frequencies may differ from controlling frequencies. No real-time airspace status. |
+| Active FPL | Insert, remove, activate a leg through MENU or two Direct-To presses, copy, invert, delete, select or remove procedures, closest point from a reference waypoint, insertion of a derived user fix, parallel track, fields and crossfill | Remove terminal procedures before editing the enroute core. Parallel offsets and intercept geometry are approximate. Clearing the active plan uses a temporary present-position marker. |
+| Catalog | Create, edit, activate, comment, copy, invert, sort by number or comment and delete | Plan 00 is active. Slots 01–19 store up to 100 identifiers each. ENT reviews a saved plan. Activation uses MENU. Legacy routes beyond 19 remain available for editing and removal. The virtual FPL card imports enroute plans or user waypoints from a local XML subset. It cannot read proprietary card images. Restore Terrain before running. |
+| PROC | Approach, arrival, departure, runway and transition choices, leg preview, load, activate, vectors, DME arcs, reversals, missed legs, SUSP and hold exit | A subset of FAA legs is supported. Automatic steering stops at manual or unsupported departure and arrival segments. An OBS resume directs the simulation toward the next fix. No automatic clearance, restriction or obstacle checks. |
+| CDI, OBS and VNAV | GPS and VLOC source selection, VOR course, GPS OBS, optional external course control, advisory descent profile, descent angle lock, optional arrival and VNAV messages, LP, LPV and ILS indications | Model uses simplified lateral scaling and geometric final paths. LOC, LOC BC, LDA and VOR are lateral only. Advisory VNAV is independent of simulated auto altitude. |
+| MSG and faults | Message history, reminders, arrival and turn cues, stuck PTT or bezel keys, independent COM, VLOC and glideslope failures, traffic and terrain faults and simulated loss of WAAS, GPS, integrity or VLOC. GPS loss can generate an estimated enroute position and DR annunciation | The phase and failure logic is simplified. Terminal GPS loss blanks the map. Integrity, exclusion and availability are exercises only. |
+
+### Procedure limitations
+
+PROC and the airport approach page offer the [initial hold choice](VIDEO.md#when-the-trainer-asks-about-the-hold) at a directly selected RNAV fix with a coded HF reversal, no feeder and an arrival course within 90° of inbound. That angle is a training assumption. The import cannot determine whether a chart, arrival sector or clearance requires the reversal. The choice affects the selected flight only. The trainer keeps the missed hold. Default NAV shows the published distance or a timer. The FPL arrow follows the active hold row and DIS follows range to the fix. Entry paths, timer resets, fix crossing tolerances, the pause at the MAP and the end of the exercise are simulated.
+
+The FAA importer accepts an arc transition only with a known DME location, coded turn, plausible radius and consistent endpoints. It models a horizontal circle. Slant range, wind, continuous external HSI feedback and fly-by turn anticipation are incomplete. Turning the OBS knob on the companion CDI or selecting Signals → External OBS connects the simulated course selector. It does not reproduce an entire external HSI. The [GPS to VLOC transfer and vertical capture](VIDEO.md#source-switching-and-capture) use a modeled three-second transition and a 15 ft capture tolerance. For vectors it supplies an intercept four miles before the FAF. The mode labels and angular sensitivity are approximations.
+
+LP is lateral only. Signals → RNAV service exercise uses the geometry of an activated LPV route for the other service indications. LP+V and LNAV+V are advisory. The integrity exercise and King output prompt simulate selected branches. The CDI uses nominal angular scaling for LP and LPV, with different transitions on vectors and full procedures. The installed cycle includes supported LDA and backcourse procedures. No SDF was available to exercise. An injected WAAS failure before the FAF exercises a downgrade, and one after it exercises an abort. No approach minima, alternate service levels or obstructions are validated. WAAS channel lookup is limited to the imported subset at the airport selected on the WPT page.
+
+## AUX pages
+
+| Page | Working tools | Boundaries |
+| --- | --- | --- |
+| Flight Planning | Fuel planning, trip planning, density altitude, TAS, winds, crossfill and scheduled messages | Stored, active and point-to-point plans use entered assumptions. Winds do not affect aircraft motion. Manual transfers use local storage. Auto sends active enroute fixes, supported approach selections and VNAV settings between opposite models in open tabs. The optional GTN installation uses a simulated peer. Neither transfers full flight progress, departures or arrivals. |
+| Utility | Checklist editing, flight timers, trip statistics, RAIM exercise, software and database versions. The 430W also has Sunrise / Sunset. Both models estimate daylight in Trip Planning. | Timers run on simulated flight time. The satellite exercise uses synthetic orbits and geometry. Simulated fault exclusion and route sampling are available under Signals. It cannot predict real RAIM. |
+| Setup 1 | Airspace and CDI alarms, units, position and time. The 530W combines several fields and adds backlight, nearest airport criteria, data field configuration and COM configuration. | Fixed WGS 84 datum. The time setting uses a manual offset. Magnetic variation is approximated from a nearby airport or entered by the user. |
+| Setup 2 | SBAS Selection on both units. The 430W also has display, airport criteria and COM configuration. | No photocell or real radio. Signals → Remote COM recall simulates a remote switch for the 15 COM presets. |
+
+The models share the flight and browser storage. Reset returns to the practice route. It preserves settings, plans, waypoint records, reminders and checklists. Clearing site data removes those records. Crossfill uses browser-local messages. There is no account, upload to a receiver or avionics bus.
+
+### Airport data and display limits
+
+The airport pages follow the [400W airport chapter](https://static.garmin.com/pumac/190-00356-00_K.pdf#page=130) and [500W airport chapter](https://static.garmin.com/pumac/190-00357-00_K.pdf#page=134). The NRST return sequence follows [the 500W guide](https://static.garmin.com/pumac/190-00357-00_K.pdf#page=163). The diagram plots FAA runway endpoints and the airport reference point. Small scales can omit labels to keep runway geometry visible. It omits taxiways and background road detail. Lights shows the imported runway lighting code. The database lacks radar coverage and full lighting schedules.
+
+APR uses the best type found in the imported procedure subset. An underline means information is unavailable in the trainer. It cannot establish the absence of an instrument approach. ARSPC uses an airport identifier match against imported Class B, C and D surface areas. The simulator has no real-time status or facility operating hours.
+
+## Exercises outside an approach
+
+1. **Find a city.** Reset, press Direct-To, turn the large right knob two steps, type WAUKEGAN, press ENT to review and ENT to activate. Direct-To → MENU → Cancel Direct-To NAV resumes the closest continuous leg.
+2. **Plan a trip.** Select AUX → Flight Planning → Trip Planning. Change the mode to Point to Point. Enter KARR and KUGN and set groundspeed. Repeat in Fuel Planning with fuel on board and flow.
+3. **Save a local reference.** Select WPT → User Waypoint → MENU → Create User Wpt. Enter a new identifier, move to REF WPT, enter OBK, 090 and 12 NM, then select Create. Review the result in NRST → User Waypoint.
+4. **Fly a hold.** From Reset, press Direct-To and type OBK. Select MENU → Hold at waypoint. Set the course, turn direction and time, then activate and Run. OBS during the circuit arms exit at the fix. MSG records the completion.
+5. **Try a receiver failure.** From Reset, use Direct-To for KSTL. On the trainer bar select Signals, choose GPS lost and apply. Review the alert and DR display. Restore Normal. Repeat near the initial KPWK leg to see the terminal failure behavior.
+6. **Review airspace.** From Reset use Flight settings to start at KORD. Zoom in, pan onto open map space inside the displayed boundary, press ENT and select Review Airspace.
+7. **Explore terrain.** Use Flight settings → Use Aspen terrain preset → Apply and show Terrain. Use MENU to change to the forward sector, RNG to zoom and CLR to toggle aviation data.
+8. **Watch a crossing.** Use Traffic → Simulated aircraft → Show simulated traffic. From Traffic turn the small right knob back one step to Map and press Run. Acknowledge the alert with ENT or CLR. Choose Live ADS-B for the keyless feed or select Flightradar24 or FlightAware to try one snapshot with your API key.
+
+See the [practice guide](README.md) for the KUGN approach scenarios and data sources. Live weather, physical traffic sensors, datalink, lightning sensors, engine computers, physical radios, service menus and installation diagnostics remain outside the simulation.
+
+## Receiver-message exercises
+
+[See both models](screenshots/receiver/messages.md) and [try the controls](README.md#practice-receiver-messages). The MSG displays follow the illustrations on [400W page 145](https://static.garmin.com/pumac/190-00356-00_K.pdf#page=155) and [500W page 158](https://static.garmin.com/pumac/190-00357-00_K.pdf#page=168). The 530W keeps a snapshot of the interrupted page behind its message window. The trainer retains up to 40 recent messages. Airspace detail adds More? for supplemental FAA data.
+
+Signals → Equipment faults uses temporary instructor settings. External input assignments below are examples chosen for this trainer. Actual connections depend on the installation. The timeout intervals and number of ports follow [400W page 185](https://static.garmin.com/pumac/190-00356-00_K.pdf#page=195) and [500W page 203](https://static.garmin.com/pumac/190-00357-00_K.pdf#page=213).
+
+| Input | Simulated effect after timeout |
+| --- | --- |
+| ARINC 429 #1 and #2 | Freeze external course input or flag the companion indicator |
+| RS-232 #1 and #2 | Lose baro input for the missed climb or lose traffic reception |
+| RS-232 #3 and #4 | Hide the external wind vector or interrupt crossfill |
+| RS-232 #5 on the 530W | Interrupt the simulated GTN transfer |
+
+COM link failure models the case where a functioning board falls back to 121.500 MHz while the frozen display shows the previous channel. The display dimming levels, service warnings, steep-turn calculation and equipment diagnostics are approximations. Service advisories can leave the associated function usable. TCAD altitude failure suppresses relative labels and vertical trends. The model does not generate TCAD voice warnings, simulate a real transponder, diagnose firmware, erase saved records to simulate a memory fault or provide complete WX-500, GDL 69 or helicopter TAWS behavior.
+
+Stored-plan checks compare identifier positions across loaded FAA cycles, using 0.33 minutes of great-circle arc as the threshold. They depend on browser storage and cannot detect changes before a baseline exists. A missing identifier stays in its saved slot and prevents navigation, crossfill and trip calculations for that route. Published procedures and the active route are separate from these stored identifier lists.
+
+## Verification
+
+Run `npm test` with the local server running. The manual suite includes [fidelity checks](fidelity-test.mjs), [systems exercises](systems-test.mjs) and [message checks](message-test.mjs). It checks the page ranges against the two guide lengths and replays the additional control sequences on both receivers. The flight suite covers approach scenarios and missed approaches. The panel suite uses physical knob hit targets, verifies page strips and exercises power and radio controls. The FPL suite checks the magenta line and arrow at pixel level, field selection, underline segments, disabled rows, the two Direct-To shortcuts, cancellation and removal. It also tests review and editing of stored plans, legacy catalog entries, airport selection, runway zoom, cancellation of tentative runway selections, standby tuning and returning from WPT to NRST. The receiver suite opens each AUX tool on both models and tests representative edits, saved data, map and airspace review, navigation failures, flight plans, terminal procedures, an enroute hold and crossfill. It also checks obstacle indexing, selected calculations and discontinuities. The terrain suite samples the base at every airport in the imported index, checks Aspen detail and fallback, tests the display colors and projection, and exercises both receivers through range selection, sector changes, alert acknowledgements and inhibit.
+
+Run `npm run test:traffic` for the traffic checks alone. Those tests use synthetic feed responses for normal reports, expiry, provider errors, quota limits, credential handling, disconnects and automatic request caps on both units. They use no external traffic requests. The gallery includes a separate manual live-feed check near Chicago.
+
+These are regression checks. They do not validate every database record or establish equivalence to certified equipment. Scenario identifiers depend on the bundled FAA editions and may change at a future refresh.

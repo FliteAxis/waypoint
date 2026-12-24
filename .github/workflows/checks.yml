@@ -1,0 +1,39 @@
+name: Trainer checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Test server and distribution without contacting providers
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python -m unittest test_distribution test_traffic
+          node manual-index.mjs
+          for module in public/*.js public/*.mjs *.mjs; do node --check "$module"; done
+          python packaging_tools/source.py
+      - name: Test a clean container with scheduled downloads disabled
+        run: |
+          docker compose build
+          docker compose run --rm --no-deps trainer python -c 'import relief, traffic, update'
+          docker run -d --name check-trainer --read-only --cap-drop ALL --network none waypoint-gns:local python server.py --container --no-refresh
+          trap 'docker container rm --force --volumes check-trainer' EXIT
+          docker exec check-trainer curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8430/status.json
