@@ -1,6 +1,10 @@
 # Waypoint GNS Trainer
 
-**Training only · Not for navigation.** Practice using the GNS 430W and 530W on the ground. Never use this simulation for real-world flight planning, navigation, procedure verification, terrain avoidance or traffic separation. Waypoint is not an FAA-approved training device and provides no training or currency credit.
+Inspired by Garmin’s [400W/500W Series Trainer – WAAS](https://www8.garmin.com/support/download_details.jsp?id=3531), Waypoint is a modern interpretation of the original Windows trainer. Practice loading an approach, following the glidepath and flying the missed approach on a GNS 430W or 530W in your browser.
+
+[Open Waypoint](https://waypoint.fliteaxis.app/) · [Download Garmin’s original 2007 trainer (Windows .exe, 190.55 MB)](https://download.garmin.com/software/400W_500WSeriesTrainer-WAAS_300.exe)
+
+**Training only · Not for navigation.** Use Waypoint only on the ground. Never use this simulation for real-world flight planning, navigation, procedure verification, terrain avoidance or traffic separation. Waypoint is not an FAA-approved training device and provides no training or currency credit.
 
 Waypoint is an independent, unofficial project. It is not affiliated with, sponsored by, endorsed by or supported by Garmin. Garmin® and GNS™ are trademarks of Garmin Ltd. or its subsidiaries. See the [safety, trademark and liability notices](NOTICES.md) and the [coverage guide](COVERAGE.md) for simulation limits and known differences.
 
@@ -12,7 +16,7 @@ Waypoint is an independent, unofficial project. It is not affiliated with, spons
 
 ## Web edition
 
-[Open Waypoint in your browser](https://waypoint.fliteaxis.app/) · [Safety](https://waypoint.fliteaxis.app/safety.html) · [Legal](https://waypoint.fliteaxis.app/legal.html)
+[Safety](https://waypoint.fliteaxis.app/safety.html) · [Legal](https://waypoint.fliteaxis.app/legal.html)
 
 The [static web build](DISTRIBUTION.md#github-pages) runs on GitHub Pages at a dedicated host or under a path such as `/waypoint/`. It includes a snapshot of FAA and USGS data, simulated traffic and both receivers. The **Control guide** opens in a new tab so you can refer to it during practice. Both the footer and guide link directly to Garmin’s [430W manual](https://static.garmin.com/pumac/190-00356-00_K.pdf) or [530W manual](https://static.garmin.com/pumac/190-00357-00_K.pdf) for the selected model. The footer also links to separate **Safety** and **Legal** pages. Each opens in a new tab so you can keep your session. Use a local installation for live traffic, API keys and on-demand terrain downloads.
 

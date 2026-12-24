@@ -1,0 +1,123 @@
+// Use Chrome's touch input so hit testing, pointer capture and the click
+// synthesized on release all go through the browser.
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const p = await browser.newPage({
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3,
+    viewport: { width: 390, height: 844 },
+  });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.route("https://static.cloudflareinsights.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: "",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
+  const cdp = await p.context().newCDPSession(p);
+  const touch = async (type, point) => {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: point ? [{ ...point, id: 1, radiusX: 1, radiusY: 1 }] : [],
+    });
+    // Chrome can acknowledge input before it dispatches the pointer move.
+    if (type === "touchMove")
+      await p.evaluate(() => new Promise(requestAnimationFrame));
+  };
+  const display = () => p.getAttribute("article canvas", "aria-label");
+  const dial = async (ring) => {
+    const el = p.locator(".right [data-ring=" + ring + "]");
+    const box = await el.boundingBox();
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2,
+      r = box.width * 0.434;
+    return {
+      x,
+      y,
+      r,
+      angle: async () => Number(await el.getAttribute("data-angle")),
+      point: (degrees) => {
+        const a = (degrees * Math.PI) / 180;
+        // Vary the radius as a finger would. The initial ring stays captured.
+        const dist = r * (1 + 0.18 * Math.sin(2 * a));
+        return { x: x + dist * Math.cos(a), y: y + dist * Math.sin(a) };
+      },
+    };
+  };
+  await p.goto(process.env.TRAINER_URL || "http://127.0.0.1:8430/");
+  await p.waitForSelector('article canvas[aria-label^="MAP "]');
+  for (const model of ["430", "530"]) {
+    await p.tap(model === "430" ? "#small" : "#big");
+    const end = model === "430" ? /^VNAV / : /^SAT /;
+    for (const [ring, first, last] of [
+      ["inner", /^NAV /, end],
+      ["outer", /^MAP /, /^NRST /],
+    ]) {
+      await p.tap("#reset");
+      const knob = await dial(ring);
+      let degrees = -90;
+      await touch("touchStart", knob.point(degrees));
+      // Go beyond each stop, then reverse without lifting the finger.
+      for (const direction of [1, -1]) {
+        let previous = await knob.angle();
+        for (let i = 0; i < 36; i++) {
+          degrees += direction * 15;
+          await touch("touchMove", knob.point(degrees));
+          const current = await knob.angle();
+          assert.ok(
+            (current - previous) * direction >= 0,
+            model + " " + ring + " reversed at " + degrees,
+          );
+          if (i >= 24) assert.equal(current, previous, "continued past stop");
+          previous = current;
+        }
+        assert.match(await display(), direction > 0 ? last : first);
+      }
+      await touch("touchEnd");
+      assert.match(await display(), first);
+    }
+    // Start counterclockwise against the first PROC item. Turning back one
+    // detent must work immediately, however far the finger went past the stop.
+    await p.tap("#reset");
+    await p.locator("footer").getByText("PROC", { exact: true }).tap();
+    const proc = await dial("inner");
+    await touch("touchStart", proc.point(0));
+    for (let a = -30; a >= -360; a -= 30) {
+      await touch("touchMove", proc.point(a));
+      assert.match(await display(), /PROC.*Select Approach/);
+    }
+    await touch("touchMove", proc.point(60));
+    assert.match(await display(), /PROC.*Select Arrival/);
+    await touch("touchMove", proc.point(120));
+    await touch("touchEnd");
+    assert.match(await display(), /PROC.*Select Departure/);
+
+    // A straight drag through the hub must stay on its starting axis even
+    // if the finger drifts sideways. The next tap must still work.
+    await p.tap("#reset");
+    const { x, y, r } = await dial("inner");
+    await touch("touchStart", { x, y: y + r });
+    await touch("touchMove", { x, y: y + r - 16 });
+    assert.match(await display(), /^TERRAIN /);
+    await touch("touchMove", { x: x - 16, y: y + r - 18 });
+    assert.match(await display(), /^TERRAIN /);
+    await touch("touchMove", { x: x - 18, y: y - 92 });
+    await touch("touchEnd");
+    assert.match(await display(), end);
+    await p.touchscreen.tap(x - r, y);
+    assert.match(await display(), model === "430" ? /^SAT / : /^NAVCOM /);
+    await p.tap("#reset");
+    console.log(
+      model + "W passed circular touch, stops, reversal, swipe and tap",
+    );
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

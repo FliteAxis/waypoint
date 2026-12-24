@@ -55,6 +55,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused --fail --silent --output /dev/null http://127.0.0.1:8456/
           node pages-test.mjs
+          TRAINER_URL=http://127.0.0.1:8456/ node touch-test.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/pages

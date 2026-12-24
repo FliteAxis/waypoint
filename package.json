@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": ".venv/bin/python server.py",
-    "test": "node distribution-test.mjs && node test.mjs && node guidance-test.mjs && node panel-test.mjs && node receiver-test.mjs && node fpl-test.mjs && node terrain-test.mjs && npm run test:traffic && npm run test:manual",
+    "test": "node distribution-test.mjs && node test.mjs && node guidance-test.mjs && node panel-test.mjs && node touch-test.mjs && node receiver-test.mjs && node fpl-test.mjs && node terrain-test.mjs && npm run test:traffic && npm run test:manual",
     "test:traffic": ".venv/bin/python -m unittest test_traffic test_distribution && node traffic-test.mjs",
     "test:manual": "node manual-test.mjs && node fidelity-test.mjs && node systems-test.mjs && node message-test.mjs",
     "walkthrough": "node manual-index.mjs --write"

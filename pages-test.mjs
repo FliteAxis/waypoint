@@ -124,24 +124,28 @@ try {
     assert.equal(p.url(), base);
     assert.equal(await p.getAttribute("article canvas", "aria-label"), map);
     // A stale stylesheet leaves the footer flush left with tiny inline links.
-    const github = p.locator(".site-footer .github-install");
-    assert.ok(await github.isVisible());
+    const footer = p.locator(".site-footer .notice-links");
+    const github = footer.locator(".github-install");
+    assert.equal((await github.innerText()).trim(), "GitHub");
+    assert.ok(await github.locator("svg.new-tab").isVisible());
     assert.equal(
       await github.getAttribute("href"),
       "https://github.com/FliteAxis/waypoint#install-or-run-with-docker",
     );
     assert.equal(await github.getAttribute("target"), "_blank");
     assert.match(await github.getAttribute("rel"), /noopener/);
-    const footer = p.locator(".site-footer .notice-links");
-    const boxes = await footer.locator("a:visible").evaluateAll((links) =>
-      links.map((a) => {
-        const { left, right, top, height } = a.getBoundingClientRect();
-        return { left, right, top, height };
-      }),
-    );
-    assert.equal(boxes.length, 3);
-    assert.ok(boxes.every((b) => b.height >= 44 && b.top === boxes[0].top));
-    assert.ok(Math.abs(boxes[0].left + boxes.at(-1).right - width) < 2);
+    for (const size of [320, 375, width]) {
+      await p.setViewportSize({ width: size, height: 900 });
+      const boxes = await footer.locator("a:visible").evaluateAll((links) =>
+        links.map((a) => {
+          const { left, right, top, height } = a.getBoundingClientRect();
+          return { left, right, top, height };
+        }),
+      );
+      assert.equal(boxes.length, 4);
+      assert.ok(boxes.every((b) => b.height >= 44 && b.top === boxes[0].top));
+      assert.ok(Math.abs(boxes[0].left + boxes.at(-1).right - size) < 2);
+    }
     await p.evaluate(() => scrollTo(0, 0));
     assert.ok(
       await p.evaluate(

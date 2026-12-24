@@ -1,3 +1,50 @@
+// Screen Y grows downwards, so positive angles are clockwise. Measuring the
+// angle between successive radii also handles crossing the ±180° boundary.
+function dialGesture(button, down) {
+  const rect = button.getBoundingClientRect(),
+    cx = rect.left + rect.width / 2,
+    cy = rect.top + rect.height / 2,
+    arcStep = Math.PI / 4,
+    swipeStep = 13;
+  let x = down.clientX - cx,
+    y = down.clientY - cy;
+  const radius = Math.hypot(x, y);
+  let mode =
+    down.pointerType === "touch" &&
+    button.dataset.ring !== "push" &&
+    radius >= rect.width * 0.3
+      ? "rim"
+      : "swipe";
+
+  return (e) => {
+    const u = e.clientX - cx,
+      v = e.clientY - cy,
+      dx = u - x,
+      dy = y - v,
+      angle = Math.atan2(x * v - y * u, x * u + y * v),
+      r = Math.hypot(u, v),
+      acrossHub =
+        Math.min(r, Math.hypot(x, y)) < radius * 0.4 ||
+        Math.abs(angle) > (2 * Math.PI) / 3;
+    // Decide once per contact. A swipe leaves the rim before it traces a
+    // detent. Once turning, allow the finger to stray outside the ring.
+    if (mode === "rim") {
+      if (acrossHub || r < radius * 0.6 || r > radius * 1.35) mode = "swipe";
+      else if (Math.abs(angle) >= arcStep) mode = "turn";
+      else return 0;
+    }
+    if (mode === "swipe") {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < swipeStep) return 0;
+      mode = Math.abs(dy) > Math.abs(dx) ? "vertical" : "horizontal";
+    }
+    x = u;
+    y = v;
+    // A pass through the hub has no reliable direction. Re-anchor on exit.
+    if (mode === "turn") return acrossHub ? 0 : angle / arcStep;
+    return (mode === "vertical" ? dy : dx) / swipeStep;
+  };
+}
+
 // Capture a dial until release so crossing another ring doesn't retarget a turn.
 export function bindDials({ rotate, push, volume, course }) {
   for (const b of document.querySelectorAll(
@@ -9,7 +56,11 @@ export function bindDials({ rotate, push, volume, course }) {
     const wheelTarget = center
       ? b.parentElement.querySelector('[data-ring="inner"]')
       : b;
-    let start,
+    let gesture,
+      downX,
+      downY,
+      pending = 0,
+      blocked = 0,
       dragged = false,
       carried = 0,
       lastWheel = 0;
@@ -17,7 +68,7 @@ export function bindDials({ rotate, push, volume, course }) {
       // A rejected detent at a list boundary must not animate the ring.
       if (b.id === "courseDial") course(step);
       else if (ring) {
-        if (rotate(left, ring !== "outer", step) === false) return;
+        if (rotate(left, ring !== "outer", step) === false) return false;
       } else volume(b.id === "volume" ? 1 : 0, step);
       const angle =
         Number(wheelTarget.dataset.angle || 0) +
@@ -40,23 +91,38 @@ export function bindDials({ rotate, push, volume, course }) {
       { passive: false },
     );
     b.onpointerdown = (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || !e.isPrimary) return;
       b.setPointerCapture(e.pointerId);
-      start = { x: e.clientX, y: e.clientY };
+      gesture = dialGesture(b, e);
+      downX = e.clientX;
+      downY = e.clientY;
+      pending = 0;
+      blocked = 0;
       dragged = false;
     };
     b.onpointermove = (e) => {
-      if (!start || !b.hasPointerCapture(e.pointerId)) return;
-      const dx = e.clientX - start.x,
-        dy = start.y - e.clientY;
-      const n = Math.trunc((Math.abs(dy) > Math.abs(dx) ? dy : dx) / 13);
+      if (!gesture || !e.isPrimary || !b.hasPointerCapture(e.pointerId)) return;
+      // A short arc can end on the other side of the dial before the first
+      // detent. Don't turn that release into an opposite-side tap.
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) dragged = true;
+      const delta = gesture(e);
+      if (!delta || Math.sign(delta) === blocked) return;
+      blocked = 0;
+      pending += delta;
+      const n = Math.trunc(pending);
       if (!n) return;
       dragged = true;
-      for (let i = 0; i < Math.min(Math.abs(n), 20); i++) turn(Math.sign(n));
-      start = { x: e.clientX, y: e.clientY };
+      pending -= n;
+      for (let i = 0; i < Math.min(Math.abs(n), 20); i++) {
+        if (turn(Math.sign(n)) === false) {
+          blocked = Math.sign(n);
+          pending = 0;
+          break;
+        }
+      }
     };
-    b.onlostpointercapture = () => {
-      start = null;
+    b.onlostpointercapture = (e) => {
+      if (e.isPrimary) gesture = null;
     };
     b.onclick = (e) => {
       if (dragged && e.detail) return;
@@ -64,7 +130,7 @@ export function bindDials({ rotate, push, volume, course }) {
       else if (center) push(left);
       else {
         const rect = b.getBoundingClientRect();
-        turn(e.detail && e.clientX < rect.left + rect.width / 2 ? -1 : 1);
+        turn(e.detail && downX < rect.left + rect.width / 2 ? -1 : 1);
       }
     };
   }
