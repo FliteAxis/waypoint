@@ -27,10 +27,14 @@ try {
       touchPoints: point ? [{ ...point, id: 1, radiusX: 1, radiusY: 1 }] : [],
     });
     // Chrome can acknowledge input before it dispatches the pointer move.
-    if (type === "touchMove")
+    if (type !== "touchStart")
       await p.evaluate(() => new Promise(requestAnimationFrame));
   };
   const display = () => p.getAttribute("article canvas", "aria-label");
+  const reset = async () => {
+    await p.click("#reset");
+    assert.match(await display(), /^MAP /, "Reset must return to Map");
+  };
   const dial = async (ring) => {
     const el = p.locator(".right [data-ring=" + ring + "]");
     const box = await el.boundingBox();
@@ -59,7 +63,7 @@ try {
       ["inner", /^NAV /, end],
       ["outer", /^MAP /, /^NRST /],
     ]) {
-      await p.tap("#reset");
+      await reset();
       const knob = await dial(ring);
       let degrees = -90;
       await touch("touchStart", knob.point(degrees));
@@ -84,8 +88,9 @@ try {
     }
     // Start counterclockwise against the first PROC item. Turning back one
     // detent must work immediately, however far the finger went past the stop.
-    await p.tap("#reset");
+    await reset();
     await p.locator("footer").getByText("PROC", { exact: true }).tap();
+    assert.match(await display(), /PROC.*Select Approach/);
     const proc = await dial("inner");
     await touch("touchStart", proc.point(0));
     for (let a = -30; a >= -360; a -= 30) {
@@ -100,7 +105,7 @@ try {
 
     // A straight drag through the hub must stay on its starting axis even
     // if the finger drifts sideways. The next tap must still work.
-    await p.tap("#reset");
+    await reset();
     const { x, y, r } = await dial("inner");
     await touch("touchStart", { x, y: y + r });
     await touch("touchMove", { x, y: y + r - 16 });
@@ -112,7 +117,7 @@ try {
     assert.match(await display(), end);
     await p.touchscreen.tap(x - r, y);
     assert.match(await display(), model === "430" ? /^SAT / : /^NAVCOM /);
-    await p.tap("#reset");
+    await reset();
     console.log(
       model + "W passed circular touch, stops, reversal, swipe and tap",
     );
