@@ -1,6 +1,7 @@
 """Export a self-contained GitHub Pages site from an isolated trainer cache."""
 
 import gzip
+import hashlib
 import json
 import re
 import shutil
@@ -47,15 +48,31 @@ def web_html(source):
 
 
 def export_app(out):
+    # Pages caches each URL separately. Give the HTML's styles, scripts and
+    # transitive module imports one revision, even after a CSS-only edit.
+    assets = {}
     for path in STATIC.iterdir():
         if not PUBLIC.fullmatch("/" + path.name):
             continue
         regular(path)
-        if path.suffix == ".html":
-            html = web_html(path.read_text(encoding="utf-8"))
-            (out / path.name).write_text(html, encoding="utf-8")
-        else:
+        if path.suffix not in {".html", ".css", ".js", ".mjs", ".svg"}:
             shutil.copyfile(path, out / path.name)
+            continue
+        source = path.read_text(encoding="utf-8")
+        assets[path.name] = web_html(source) if path.suffix == ".html" else source
+
+    digest = hashlib.sha256()
+    for name, source in sorted(assets.items()):
+        digest.update(f"{name}\0{source}\0".encode())
+    revision = digest.hexdigest()[:16]
+    for name, source in assets.items():
+        if name.endswith((".html", ".js", ".mjs")):
+            source = re.sub(
+                r'''((?:href=|src=|from\s+)["'](?:\./)?[\w-]+\.(?:css|m?js|svg))(?=["'])''',
+                rf"\1?v={revision}",
+                source,
+            )
+        (out / name).write_text(source, encoding="utf-8")
     regular(out / "index.html")
     shutil.copyfile(regular(ROOT / "LICENSE"), out / "LICENSE.txt")
     shutil.copyfile(regular(ROOT / "NOTICES.md"), out / "NOTICES.txt")

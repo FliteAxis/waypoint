@@ -3,6 +3,7 @@
 import http.client
 import json
 import os
+import re
 import tempfile
 import threading
 from pathlib import Path
@@ -11,6 +12,7 @@ from unittest import TestCase, mock
 import paths
 import server
 import update
+from packaging_tools import pages
 
 
 class Distribution(TestCase):
@@ -63,6 +65,7 @@ class Distribution(TestCase):
             "app.js",
             "index.html",
             "style.css",
+            "guide.html",
             "safety.html",
             "legal.html",
             "notices.css",
@@ -84,6 +87,32 @@ class Distribution(TestCase):
         if os.name != "nt":
             (self.layers / "chart.json").symlink_to(paths.ROOT / "server.py")
             self.get("/chart.json", status=404)
+
+    def test_pages_revision_tracks_styles_and_imports(self):
+        # Browsers can keep earlier styles and scripts after fetching fresh HTML.
+        site = self.root / "site"
+        site.mkdir()
+        for name in ("index.html", "style.css", "app.js", "receiver.mjs"):
+            (self.layers / name).write_bytes((paths.STATIC / name).read_bytes())
+
+        def release():
+            with mock.patch.object(pages, "STATIC", self.layers):
+                pages.export_app(site)
+            html = (site / "index.html").read_text(encoding="utf-8")
+            version = re.search(r"style\.css(\?v=[0-9a-f]+)", html)[1]
+            self.assertIn("app.js" + version, html)
+            script = (site / "app.js").read_text(encoding="utf-8")
+            self.assertIn("receiver.mjs" + version, script)
+            self.assertIn("190-00357-00_K.pdf\"", html)
+            return version
+
+        first = release()
+        self.assertEqual(first, release())
+        (self.layers / "style.css").write_text("body { color: teal }")
+        second = release()
+        self.assertNotEqual(first, second)
+        (self.layers / "receiver.mjs").write_text("export const selected = 0")
+        self.assertNotEqual(second, release())
 
     def test_explicit_cache(self):
         with mock.patch.dict(os.environ, {"WAYPOINT_DATA_DIR": str(self.root)}):

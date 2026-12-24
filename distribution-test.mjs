@@ -49,7 +49,9 @@ try {
       /Training only · Not for navigation/,
     );
     assert.match(await warning.innerText(), /Not affiliated with Garmin/);
-    assert.equal(await p.locator("header a").count(), 0);
+    assert.deepEqual(await p.locator("header a").allInnerTexts(), [
+      "Control guide",
+    ]);
     for (const title of ["Safety", "Legal"]) {
       const link = p.locator(".site-footer").getByRole("link", { name: title });
       const [tab] = await Promise.all([p.waitForEvent("popup"), link.click()]);
@@ -73,8 +75,14 @@ try {
       await tab.close();
     }
   }
-  await p.click("#help");
-  assert.ok(await p.locator("#guide").isVisible());
+  const [guide] = await Promise.all([
+    p.waitForEvent("popup"),
+    p.click("#help"),
+  ]);
+  assert.equal(await guide.innerText("h1"), "Control guide");
+  assert.match(await guide.innerText("main"), /Live ADS-B uses/);
+  assert.ok(await p.locator("article canvas").isVisible());
+  await guide.close();
   assert.deepEqual(errors, []);
   console.log("First boot, retry state and map startup passed");
 } finally {

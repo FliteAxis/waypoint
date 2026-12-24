@@ -14,14 +14,16 @@ export function bindDials({ rotate, push, volume, course }) {
       carried = 0,
       lastWheel = 0;
     const turn = (step) => {
-      let angle =
+      // A rejected detent at a list boundary must not animate the ring.
+      if (b.id === "courseDial") course(step);
+      else if (ring) {
+        if (rotate(left, ring !== "outer", step) === false) return;
+      } else volume(b.id === "volume" ? 1 : 0, step);
+      const angle =
         Number(wheelTarget.dataset.angle || 0) +
         step * (ring === "outer" ? 16 : 22);
       wheelTarget.dataset.angle = angle;
       wheelTarget.style.setProperty("--turn", angle + "deg");
-      if (b.id === "courseDial") course(step);
-      else if (ring) rotate(left, ring !== "outer", step);
-      else volume(b.id === "volume" ? 1 : 0, step);
     };
     b.addEventListener(
       "wheel",

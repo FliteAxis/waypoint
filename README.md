@@ -14,7 +14,7 @@ Waypoint is an independent, unofficial project. It is not affiliated with, spons
 
 [Open Waypoint in your browser](https://waypoint.fliteaxis.app/) · [Safety](https://waypoint.fliteaxis.app/safety.html) · [Legal](https://waypoint.fliteaxis.app/legal.html)
 
-The [static web build](DISTRIBUTION.md#github-pages) runs on GitHub Pages at a dedicated host or under a path such as `/waypoint/`. It includes a snapshot of FAA and USGS data, simulated traffic and both receivers. The footer and **Control guide** link directly to Garmin’s [430W manual](https://static.garmin.com/pumac/190-00356-00_K.pdf) or [530W manual](https://static.garmin.com/pumac/190-00357-00_K.pdf) for the selected model. The footer also links to separate **Safety** and **Legal** pages. Each opens in a new tab so you can keep your session. Use a local installation for live traffic, API keys and on-demand terrain downloads.
+The [static web build](DISTRIBUTION.md#github-pages) runs on GitHub Pages at a dedicated host or under a path such as `/waypoint/`. It includes a snapshot of FAA and USGS data, simulated traffic and both receivers. The **Control guide** opens in a new tab so you can refer to it during practice. Both the footer and guide link directly to Garmin’s [430W manual](https://static.garmin.com/pumac/190-00356-00_K.pdf) or [530W manual](https://static.garmin.com/pumac/190-00357-00_K.pdf) for the selected model. The footer also links to separate **Safety** and **Legal** pages. Each opens in a new tab so you can keep your session. Use a local installation for live traffic, API keys and on-demand terrain downloads.
 
 ## Install or run with Docker
 
@@ -50,7 +50,7 @@ The server uses Python. Node dependencies are development tools. Allow the initi
 
 ## Walk through the manuals
 
-Use **Control guide → Open the page-by-page manual checklist** to open a second tab. Pick a receiver, chapter and printed page. Front matter is available under Front 1 through Front 10. Use the Garmin link to open the source page, compare the controls and record Match, Mismatch or Skipped. Notes, marks and counts are separate for the two receivers and stay in this browser. Export results downloads a JSON file containing your notes and decisions. Clear site data only after saving a copy.
+Use **Control guide → Open the page-by-page manual checklist** to open the checklist in a new tab. Pick a receiver, chapter and printed page. Front matter is available under Front 1 through Front 10. Use the Garmin link to open the source page, compare the controls and record Match, Mismatch or Skipped. Notes, marks and counts are separate for the two receivers and stay in this browser. Export results downloads a JSON file containing your notes and decisions. Clear site data only after saving a copy.
 
 The checklist can also be opened directly from [public/walkthrough.html](public/walkthrough.html) with its adjacent CSS and JS files. File mode and the local server use separate browser storage. The guide links need internet access. After editing the topic rows in [MANUAL.md](MANUAL.md), run `npm run walkthrough` to regenerate the offline index. The manual test checks that the page ranges, totals and checklist remain in sync.
 

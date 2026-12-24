@@ -53,3 +53,20 @@ footer {
   margin-top: 2rem;
   border-top: 1px solid #334151;
 }
+
+.references a {
+  display: block;
+  padding-block: 0.65rem;
+  scroll-margin-top: 15rem;
+}
+.new-tab {
+  vertical-align: -0.1em;
+}
+/* The trainer deep-links to the selected receiver. Default to the 530W. */
+#gns-430w:not(:target),
+#gns-430w:target + #gns-530w {
+  display: none;
+}
+.references ~ h2 {
+  color: #eff3f7;
+}

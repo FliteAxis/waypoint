@@ -199,28 +199,6 @@ function status() {
 }
 status();
 setInterval(status, 60000);
-function updatePilotGuide(small) {
-  const unit = small ? "430W" : "530W";
-  const url = small
-    ? "https://static.garmin.com/pumac/190-00356-00_K.pdf"
-    : "https://static.garmin.com/pumac/190-00357-00_K.pdf";
-  for (const link of document.querySelectorAll(".pilot-guide")) {
-    link.href = url;
-    link.textContent = link.closest("#guide")
-      ? "Garmin GNS " + unit + " Pilot’s Guide (PDF) ↗"
-      : unit + " manual ↗";
-    link.setAttribute(
-      "aria-label",
-      "Garmin GNS " + unit + " pilot’s guide (PDF, opens in a new tab)",
-    );
-  }
-}
-updatePilotGuide(false);
-for (let [key, id] of [
-  ["help", "guide"],
-  ["flight", "settings"],
-])
-  $("#" + key).onclick = () => $("#" + id).showModal();
 $("#reload").onclick = () => location.reload();
 if (!db) {
   // Only change pages during first launch. A running flight keeps its snapshot.
@@ -3432,7 +3410,7 @@ function pageTurn(inner, step) {
     const source = returnNearest,
       fromReview = reviewReturn;
     const next = list[boundedIndex(list.indexOf(page) + step, list.length)];
-    if (next === page) return;
+    if (next === page) return false;
     const retain =
       source &&
       group === "WPT" &&
@@ -3444,7 +3422,8 @@ function pageTurn(inner, step) {
   } else if (mainGroup()) {
     const next =
       groups[boundedIndex(groups.indexOf(group) + step, groups.length)];
-    if (next !== group) show(positions[next] || next);
+    if (next === group) return false;
+    show(positions[next] || next);
   }
 }
 function tune(f) {
@@ -7242,18 +7221,27 @@ function turnCursor(inner, step) {
   if (fieldMode) {
     const list = fields[fieldKey()];
     if (inner || fieldList) {
-      if (!fieldList) {
+      const opening = !fieldList;
+      if (opening) {
         fieldList = true;
         fieldChoice =
           list[sel] < trafficFields().length
             ? list[sel]
             : defaults[fieldKey()][sel];
       }
-      fieldChoice = boundedIndex(fieldChoice + step, trafficFields().length);
-    } else sel = boundedIndex(sel + step, list.length);
+      const next = boundedIndex(fieldChoice + step, trafficFields().length);
+      if (!opening && next === fieldChoice) return false;
+      fieldChoice = next;
+    } else {
+      const next = boundedIndex(sel + step, list.length);
+      if (next === sel) return false;
+      sel = next;
+    }
   } else if (page === "MAP") {
     const i = inner ? 1 : 0;
-    mapPointer[i] = clamp(mapPointer[i] + step, -240, 240);
+    const next = clamp(mapPointer[i] + step, -240, 240);
+    if (next === mapPointer[i]) return false;
+    mapPointer[i] = next;
   } else if (page === "VNAV") {
     editProfile(inner, step);
   } else if (page === "NAVCOM") {
@@ -7729,9 +7717,9 @@ function rotate(left, inner, step) {
   }
   if (boot) return;
   if (!left && ui.active) {
-    ui.turn(inner, step);
+    const moved = ui.turn(inner, step);
     draw();
-    return;
+    return moved;
   }
   if (!left && legDialog) {
     if (!legDialog.to)
@@ -7777,7 +7765,8 @@ function rotate(left, inner, step) {
   } else if (trafficPages().FPL.includes(page) && inner && !cursor) {
     const pages = trafficPages().FPL;
     const next = pages[boundedIndex(pages.indexOf(page) + step, pages.length)];
-    if (next !== page) show(next);
+    if (next === page) return false;
+    show(next);
     cursor = false;
   } else if (page === "TRANSFER" && cursor) {
     if (!inner) sel = boundedIndex(sel + step, 3);
@@ -7801,9 +7790,12 @@ function rotate(left, inner, step) {
   } else if (["FPL", "CATALOG"].includes(page) && !cursor) {
     return;
   } else if (["FPL", "REMOVE", "CATALOG", "MSG", ...procPages].includes(page)) {
-    sel = boundedIndex(sel + step, Math.max(1, entries().length));
-  } else if (cursor) turnCursor(inner, step);
-  else pageTurn(inner, step);
+    const next = boundedIndex(sel + step, entries().length);
+    if (next === sel) return false;
+    sel = next;
+  } else if (cursor) {
+    if (turnCursor(inner, step) === false) return false;
+  } else if (pageTurn(inner, step) === false) return false;
   draw();
 }
 function push(left) {
@@ -8187,7 +8179,7 @@ function model(small) {
   if (compact !== small) automaticCrossfill = false;
   if (small) equipment.disconnectFifthPort();
   compact = small;
-  updatePilotGuide(small);
+  $("#help").hash = small ? "gns-430w" : "gns-530w";
   applyDisplay();
   if (fplField >= 0) fplField = Math.min(fplField, planColumns().length - 1);
   if (auxItems()) sel = Math.min(sel, auxItems().length - 1);

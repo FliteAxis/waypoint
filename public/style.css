@@ -62,8 +62,24 @@ button:active {
 #flight {
   margin-left: auto;
 }
-header button {
+#help {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: #bdcad8;
+  padding: 9px 12px;
+  min-height: 44px;
+  font-weight: 550;
+  border-radius: 6px;
+  text-decoration: none;
+}
+#help:hover {
+  background: #29343e;
+  color: #eff3f7;
+}
+.new-tab {
+  vertical-align: -0.15em;
+  flex-shrink: 0;
 }
 #safety {
   font-size: 12px;
@@ -162,14 +178,18 @@ time {
 #layer {
   border: 1px solid #41505d;
 }
+/* Keep both manuals in the HTML so the links work while the trainer loads. */
+body:has(#small.on) .manual-530,
+body:has(#big.on) .manual-430 {
+  display: none;
+}
 .site-footer {
-  padding: 0 10px 12px;
+  padding: 0 10px max(12px, env(safe-area-inset-bottom));
   text-align: center;
 }
 .site-footer span {
   text-transform: uppercase;
-  text-align: center;
-  color: #8a9aab;
+  color: #a0afbf;
   font: 11px monospace;
   letter-spacing: 1.3px;
 }
@@ -724,12 +744,6 @@ main:has(#instruments:not([hidden])) .transport {
   font-size: 14px;
 }
 
-#guide a {
-  display: block;
-  padding: 6px 0;
-  color: #82e5eb;
-  text-underline-offset: 3px;
-}
 #kingApr {
   grid-column: span 2;
 }

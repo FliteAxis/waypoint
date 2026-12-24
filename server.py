@@ -20,7 +20,7 @@ from paths import DATA, FROZEN, LAYERS, STATIC, prepare
 
 HOSTS = {"127.0.0.1:8430", "localhost:8430"}
 PUBLIC = re.compile(
-    r"/(walkthrough\.(?:html|css|js)|(?:index|legal|safety)\.html|mark\.svg|(?:style|panel|notices)\.css|app\.js|(?:pages|patterns|guidance|cdi|controls|receiver|planning|utilities|routes|terrain|traffic|lcd|airport-display|flight-display)\.mjs|(?:water|land)\.json)?"
+    r"/(walkthrough\.(?:html|css|js)|(?:index|guide|legal|safety)\.html|mark\.svg|(?:style|panel|notices)\.css|app\.js|(?:pages|patterns|guidance|cdi|controls|receiver|planning|utilities|routes|terrain|traffic|lcd|airport-display|flight-display)\.mjs|(?:water|land)\.json)?"
 )
 LAYER = re.compile(
     r"/(?:(?:procedures|nav|chart|obstacles)\.json|obstacles-\d{4}-\d\d-\d\d\.bin|chicago-\d{4}-\d\d-\d\d\.webp)"

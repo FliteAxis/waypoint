@@ -43,7 +43,7 @@ export function choice(label, obj, key, values, changed = () => {}) {
     turn: (d) => {
       const next =
         values[boundedIndex(values.indexOf(obj[key]) + d, values.length)];
-      if (next === obj[key]) return;
+      if (next === obj[key]) return false;
       obj[key] = next;
       changed(obj[key]);
     },
@@ -154,8 +154,9 @@ export class Receiver {
         ),
         { sel: boundedIndex(pos + d, r.choices.length) },
       );
-    } else if (inner && r.turn) r.turn(d);
+    } else if (inner && r.turn) return r.turn(d);
     else {
+      const start = p.sel;
       const direction = Math.sign(d);
       for (let n = 0; n < Math.abs(d); n++) {
         let next = p.sel + direction;
@@ -163,6 +164,7 @@ export class Receiver {
         if (!rows[next]) break;
         p.sel = next;
       }
+      return p.sel !== start;
     }
   }
   type(k) {

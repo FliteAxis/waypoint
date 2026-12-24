@@ -21,8 +21,26 @@ try {
     )
       errors.push(r.method() + " " + r.url());
   });
+  // Exercise the new-tab navigation without downloading third-party PDFs in CI.
+  await p
+    .context()
+    .route("https://static.garmin.com/pumac/**", (r) =>
+      r.fulfill({ contentType: "text/plain", body: "Pilot guide test" }),
+    );
   await p.goto(base);
   await p.waitForSelector('article canvas[aria-label^="MAP "]');
+  const revision = await p
+    .locator("script[type=module]")
+    .evaluate((el) => new URL(el.src).search);
+  assert.match(revision, /^\?v=[a-f0-9]{16}$/);
+  const assets = await p.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((r) => r.name)
+      .filter((name) => /\.(?:css|m?js)$/.test(new URL(name).pathname)),
+  );
+  assert.ok(assets.some((name) => name.includes("/receiver.mjs?")));
+  for (const url of assets) assert.equal(new URL(url).search, revision, url);
   for (const [width, model] of [
     [390, "#small"],
     [1360, "#big"],
@@ -31,18 +49,68 @@ try {
     await p.click(model);
     const small = model === "#small";
     const manual = small ? "190-00356-00_K.pdf" : "190-00357-00_K.pdf";
-    await p.click("#help");
-    for (const area of ["#guide", ".site-footer"]) {
-      const link = p.locator(area + " .pilot-guide");
-      assert.match(await link.innerText(), small ? /430W/ : /530W/);
-      assert.equal(
-        await link.getAttribute("href"),
-        "https://static.garmin.com/pumac/" + manual,
+    const map = await p.getAttribute("article canvas", "aria-label");
+    assert.ok(await p.isVisible("#help svg.new-tab"));
+    const [guide] = await Promise.all([
+      p.waitForEvent("popup"),
+      p.click("#help"),
+    ]);
+    await guide.waitForLoadState();
+    await guide.setViewportSize({ width, height: 900 });
+    assert.equal(
+      guide.url(),
+      base + "guide.html#gns-" + (small ? "430w" : "530w"),
+    );
+    assert.equal(await guide.innerText("h1"), "Control guide");
+    assert.match(
+      await guide.innerText("main"),
+      /web edition offers simulated traffic only/,
+    );
+    assert.equal(await guide.evaluate(() => window.opener === null), true);
+    assert.ok(
+      await guide.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    if (process.env.CAPTURE)
+      await guide.screenshot({
+        path: process.env.CAPTURE + "/guide-" + width + ".png",
+      });
+    for (const area of [
+      guide.locator(".references"),
+      p.locator(".site-footer"),
+    ]) {
+      const link = area.locator(
+        'a[href^="https://static.garmin.com/"]:visible',
       );
+      assert.equal(await link.count(), 1);
+      assert.match(await link.innerText(), small ? /430W/ : /530W/);
+      assert.ok(await link.locator("svg.new-tab").isVisible());
       assert.equal(await link.getAttribute("target"), "_blank");
       assert.match(await link.getAttribute("rel"), /noreferrer/);
+      const [pdf] = await Promise.all([
+        link.page().waitForEvent("popup"),
+        link.click(),
+      ]);
+      await pdf.waitForLoadState();
+      assert.equal(pdf.url(), "https://static.garmin.com/pumac/" + manual);
+      assert.equal(await pdf.evaluate(() => window.opener === null), true);
+      await pdf.close();
     }
-    await p.keyboard.press("Escape");
+    await guide.close();
+    assert.equal(p.url(), base);
+    assert.equal(await p.getAttribute("article canvas", "aria-label"), map);
+    // A stale stylesheet leaves the footer flush left with tiny inline links.
+    const footer = p.locator(".site-footer .notice-links");
+    const boxes = await footer.locator("a:visible").evaluateAll((links) =>
+      links.map((a) => {
+        const { left, right, top, height } = a.getBoundingClientRect();
+        return { left, right, top, height };
+      }),
+    );
+    assert.equal(boxes.length, 3);
+    assert.ok(boxes.every((b) => b.height >= 44 && b.top === boxes[0].top));
+    assert.ok(Math.abs(boxes[0].left + boxes.at(-1).right - width) < 2);
     await p.evaluate(() => scrollTo(0, 0));
     assert.ok(
       await p.evaluate(
@@ -90,6 +158,52 @@ try {
         });
       await tab.close();
     }
+    // Drag beyond the whole NAV strip, then try another detent at each stop.
+    const display = p.locator("article canvas");
+    const spin = async (ring, clicks) => {
+      const el = p.locator('.right [data-ring="' + ring + '"]');
+      const box = await el.boundingBox();
+      const x = box.x + box.width * 0.934,
+        y = box.y + box.height / 2;
+      await p.mouse.move(x, y);
+      await p.mouse.down();
+      await p.mouse.move(
+        x,
+        y - Math.sign(clicks) * (13 * Math.abs(clicks) + 2),
+      );
+      await p.mouse.up();
+    };
+    const stop = async (ring, direction, expected) => {
+      const dial = p.locator('.right [data-ring="' + ring + '"]');
+      const before = await dial.getAttribute("data-angle");
+      await spin(ring, direction);
+      assert.match(await display.getAttribute("aria-label"), expected);
+      assert.equal(await dial.getAttribute("data-angle"), before);
+    };
+    await stop("outer", -1, /^MAP /);
+    await spin("inner", -3);
+    await stop("inner", -1, /^NAV /);
+    await spin("inner", 9);
+    await stop("inner", 1, small ? /^VNAV / : /^SAT /);
+    await spin("inner", -9);
+    await spin("inner", 1);
+    assert.match(await display.getAttribute("aria-label"), /^MAP /);
+    await p.click("#menu");
+    await p.click("#enter");
+    await stop("outer", -1, /Setup Map Map/);
+    await spin("inner", 11);
+    await stop("inner", 1, /Setup Map Restore map setup/);
+    await p.click("#reset");
+    for (const [id, count, limit] of [
+      ["in", 16, /Range 500 FT/],
+      ["out", 24, /Range 2000 NM/],
+    ]) {
+      await p.locator("#" + id).evaluate((key, n) => {
+        while (n--) key.click();
+      }, count);
+      assert.match(await display.getAttribute("aria-label"), limit);
+    }
+    await p.click("#reset");
     await p.click("#startup");
     await p.click("#enter");
     await p.click("#enter");
@@ -167,8 +281,8 @@ try {
     );
     assert.equal(contents, readFileSync(source, "utf8"));
   }
-  const heights = await p.evaluate(async () => {
-    const { TerrainStore } = await import("./terrain.mjs");
+  const heights = await p.evaluate(async (revision) => {
+    const { TerrainStore } = await import("./terrain.mjs" + revision);
     const index = await (await fetch("./terrain/index.json")).json();
     const store = new TerrainStore(index);
     const point = [39.221878, -106.868233];
@@ -177,7 +291,7 @@ try {
     const fine = store.sample(...point);
     store.refresh({ ...index, details: {} });
     return [fine, store.sample(...point), store.failed.size];
-  });
+  }, revision);
   assert.ok(Math.abs(heights[0] - 7838) < 160);
   assert.deepEqual(heights.slice(1), [8110, 0]);
   await p.goto(base + "walkthrough.html");
