@@ -1,11 +1,5 @@
 /* Dimensions in hundredths of the chassis width. The LCD is 320 x 234
    on the tall unit and 240 x 128 on the short unit. */
-main:has(.compact) {
-  width: min(95vw, 1020px);
-}
-main:has(.compact):has(#instruments:not([hidden])) {
-  width: min(95vw, 1020px, max(690px, 212vh - 930px));
-}
 article {
   --cap: linear-gradient(174deg, #77797b, #525457 41%, #3b3c40 78%, #333438);
   --ink: #f5f5ef;

@@ -46,6 +46,14 @@ try {
       r.fulfill({ contentType: "text/plain", body: "Pilot guide test" }),
     );
   await p.goto(base);
+  await p.waitForSelector(
+    'article canvas[aria-label^="Database Confirmation"]',
+  );
+  await p.click("#enter");
+  await p.waitForSelector(
+    'article canvas[aria-label*="Instrument Panel Self-Test"]',
+  );
+  await p.click("#enter");
   await p.waitForSelector('article canvas[aria-label^="MAP "]');
   const revision = await p
     .locator('script[src^="./app.js"]')
@@ -206,6 +214,10 @@ try {
       const box = await el.boundingBox();
       const x = box.x + box.width * 0.934,
         y = box.y + box.height / 2;
+      if (Math.abs(clicks) === 1) {
+        await p.mouse.click(clicks > 0 ? x : box.x + box.width * 0.066, y);
+        return;
+      }
       await p.mouse.move(x, y);
       await p.mouse.down();
       await p.mouse.move(
@@ -311,7 +323,69 @@ try {
     assert.ok(!(await p.locator("#terrainInstall").isVisible()));
     assert.match(await p.innerText("#details"), /Web edition/);
     await p.keyboard.press("Escape");
+    for (const size of [390, 1360]) {
+      await p.setViewportSize({ width: size, height: 960 });
+      const receiver = p.locator("article");
+      const before = await receiver.boundingBox();
+      await p.click("#panel");
+      const panel = await indicator.boundingBox();
+      const after = await receiver.boundingBox();
+      assert.equal(after.width, before.width);
+      assert.equal(after.height, before.height);
+      assert.ok(panel.x + panel.width <= size);
+      if (size === 390) assert.ok(panel.y >= after.y + after.height);
+      else
+        assert.ok(
+          panel.x >= after.x + after.width && panel.y < after.y + after.height,
+        );
+      if (process.env.CAPTURE && size === 1360)
+        await p.screenshot({
+          path:
+            process.env.CAPTURE +
+            "/instruments-" +
+            (small ? "430" : "530") +
+            ".png",
+        });
+      await p.click("#panel");
+    }
   }
+  await p.click("#small");
+  await p.click("#flight");
+  await p.fill('[name="start"]', "KMDW");
+  await p.fill('[name="altitude"]', "4200");
+  await p.click("#setup button");
+  await p.click("#direct");
+  await p.keyboard.type("KUGN");
+  await p.click("#enter");
+  await p.click("#enter");
+  assert.match(
+    await p.getAttribute("article canvas", "aria-label"),
+    /^MAP to KUGN/,
+  );
+  await p.click("#flight");
+  await p.click("#saveTrip");
+  assert.match(await p.innerText("#tripStatus"), /Trip saved/);
+  await p.reload();
+  await p.waitForSelector(
+    'article canvas[aria-label^="Database Confirmation"]',
+  );
+  assert.equal(await p.locator("article strong").innerText(), "GNS 430W");
+  await p.click("#enter");
+  await p.waitForSelector(
+    'article canvas[aria-label*="Instrument Panel Self-Test"]',
+  );
+  await p.click("#enter");
+  await p.waitForSelector('article canvas[aria-label^="MAP to KPWK"]');
+  await p.click("#flight");
+  await p.click("#restoreTrip");
+  assert.match(
+    await p.getAttribute("article canvas", "aria-label"),
+    /^MAP to KUGN/,
+  );
+  assert.match(await p.innerText("#play"), /Run/);
+  await p.click("#flight");
+  assert.equal(await p.inputValue('[name="altitude"]'), "4200");
+  await p.keyboard.press("Escape");
   for (const [url, source] of [
     ["LICENSE.txt", "LICENSE"],
     ["NOTICES.txt", "NOTICES.md"],

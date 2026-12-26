@@ -8179,6 +8179,7 @@ function model(small) {
   if (compact !== small) automaticCrossfill = false;
   if (small) equipment.disconnectFifthPort();
   compact = small;
+  save("compact", small);
   $("#help").hash = small ? "gns-430w" : "gns-530w";
   applyDisplay();
   if (fplField >= 0) fplField = Math.min(fplField, planColumns().length - 1);
@@ -8233,6 +8234,74 @@ $("#play").onclick = () => {
   draw();
 };
 const form = $("#setup").elements;
+const tripStatus = $("#tripStatus");
+const tripIsReady = () => power && !boot && !acquiring && !ui.active?.selfTest;
+function savedTrip() {
+  const trip = load("trip", null);
+  const coordinates = (p) =>
+    Array.isArray(p) &&
+    p.length === 2 &&
+    p.every(Number.isFinite) &&
+    Math.abs(p[0]) <= 90 &&
+    Math.abs(p[1]) <= 180;
+  const valid =
+    trip?.version === 1 &&
+    validRoute(trip.route) &&
+    Number.isInteger(trip.index) &&
+    trip.index >= 0 &&
+    trip.index < trip.route.length &&
+    coordinates(trip.position) &&
+    coordinates(trip.origin) &&
+    [trip.altitude, trip.elapsed, trip.speed, trip.track].every(Number.isFinite) &&
+    trip.speed >= 1 &&
+    trip.speed <= 600 &&
+    trip.track >= 0 &&
+    trip.track < 360 &&
+    trip.elapsed >= 0 &&
+    typeof trip.auto === "boolean";
+  return valid ? trip : null;
+}
+$("#saveTrip").onclick = () => {
+  if (!tripIsReady()) return;
+  const route = enroute();
+  if (!validRoute(route)) {
+    tripStatus.textContent = "Add a permanent waypoint before saving your trip.";
+    return;
+  }
+  const active = currentRoute();
+  const keepLeg = active === route;
+  const trip = {
+    version: 1,
+    route,
+    index: keepLeg ? base?.index ?? index : 0,
+    origin: (keepLeg ? base?.origin ?? origin : pos).slice(0, 2),
+    position: pos.slice(0, 2),
+    altitude,
+    speed,
+    track: mod(track, 360),
+    auto,
+    elapsed,
+  };
+  if (!save("trip", trip)) {
+    tripStatus.textContent = "Browser storage is unavailable. The trip could not be saved.";
+    return;
+  }
+  $("#restoreTrip").disabled = false;
+  tripStatus.textContent = "Trip saved in this browser.";
+};
+$("#restoreTrip").onclick = () => {
+  const trip = savedTrip();
+  if (!tripIsReady() || !trip) return;
+  $("#settings").close();
+  reset();
+  plan = trip.route;
+  index = trip.index;
+  pos = trip.position;
+  origin = trip.origin;
+  ({ altitude, speed, track, auto, elapsed } = trip);
+  relief.prepare(pos, 6);
+  show("MAP");
+};
 let terrainExercise = false;
 $("#aspen").onclick = () => {
   terrainExercise = true;
@@ -8245,6 +8314,15 @@ $("#aspen").onclick = () => {
   $("#setup button").textContent = "Apply and show Terrain";
 };
 $("#flight").onclick = () => {
+  const trip = savedTrip();
+  const ready = tripIsReady();
+  $("#saveTrip").disabled = !ready;
+  $("#restoreTrip").disabled = !ready || !trip;
+  tripStatus.textContent = !ready
+    ? "Finish the power-on checks to save or restore a trip."
+    : trip
+      ? "Saved trip available. Restores paused."
+      : "";
   terrainExercise = false;
   form.start.setCustomValidity("");
   $("#setup button").textContent = "Apply";
@@ -11572,6 +11650,8 @@ $("#receiver").onclick = () => {
 const steady = window.matchMedia("(prefers-reduced-motion: reduce)");
 initStorage();
 reset();
+if (load("compact", false) === true) model(true);
+bootStart();
 let last = performance.now();
 setInterval(() => {
   const next =

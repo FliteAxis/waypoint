@@ -120,7 +120,10 @@ try {
     assert.match(await display.getAttribute("aria-label"), re);
   const click = (s) => p.locator(s).click();
   const key = (k) => p.keyboard.press(k);
-  await p.waitForSelector('canvas[aria-label*="KPWK"]', { timeout: 5000 });
+  await p.waitForSelector(
+    'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+  );
+  await p.click("#reset");
   await click("#com");
   await check(/124750 121800/);
   await click("#small");
@@ -156,7 +159,10 @@ try {
   await click("#layer");
   await p.clock.install();
   await p.reload();
-  await p.waitForSelector('canvas[aria-label*="KPWK"]');
+  await p.waitForSelector(
+    'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+  );
+  await p.click("#reset");
   const proc = () => click("footer button:last-child");
   const ent = () => key("Enter");
   for (const model of ["#big", "#small"]) {

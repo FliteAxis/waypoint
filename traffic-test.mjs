@@ -204,7 +204,10 @@ try {
       });
     });
     await p.goto(root);
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     const lcd = p.locator("article canvas"),
       label = () => lcd.getAttribute("aria-label");
     const check = async (re) => assert.match(await label(), re);

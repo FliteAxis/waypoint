@@ -264,6 +264,10 @@ try {
         },
       });
     };
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await click("reset");
     await wait(/KPWK/);
     await click(model === 430 ? "small" : "big");
     await click("flight");

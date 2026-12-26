@@ -4,11 +4,12 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({ channel: "chrome" });
-try {
+async function checkDials(pointer) {
+  const mobile = pointer === "touch";
   const p = await browser.newPage({
-    isMobile: true,
-    hasTouch: true,
-    deviceScaleFactor: 3,
+    isMobile: mobile,
+    hasTouch: mobile,
+    deviceScaleFactor: mobile ? 3 : 1,
     viewport: { width: 390, height: 844 },
   });
   const errors = [];
@@ -22,6 +23,12 @@ try {
   );
   const cdp = await p.context().newCDPSession(p);
   const touch = async (type, point) => {
+    if (!mobile) {
+      if (point) await p.mouse.move(point.x, point.y);
+      if (type === "touchStart") await p.mouse.down();
+      if (type === "touchEnd") await p.mouse.up();
+      return;
+    }
     await cdp.send("Input.dispatchTouchEvent", {
       type,
       touchPoints: point ? [{ ...point, id: 1, radiusX: 1, radiusY: 1 }] : [],
@@ -55,9 +62,12 @@ try {
     };
   };
   await p.goto(process.env.TRAINER_URL || "http://127.0.0.1:8430/");
-  await p.waitForSelector('article canvas[aria-label^="MAP "]');
+  await p.waitForSelector(
+    'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+  );
+  await p.click("#reset");
   for (const model of ["430", "530"]) {
-    await p.tap(model === "430" ? "#small" : "#big");
+    await p.click(model === "430" ? "#small" : "#big");
     const end = model === "430" ? /^VNAV / : /^SAT /;
     for (const [ring, first, last] of [
       ["inner", /^NAV /, end],
@@ -76,7 +86,7 @@ try {
           const current = await knob.angle();
           assert.ok(
             (current - previous) * direction >= 0,
-            model + " " + ring + " reversed at " + degrees,
+            model + " " + pointer + " " + ring + " reversed at " + degrees,
           );
           if (i >= 24) assert.equal(current, previous, "continued past stop");
           previous = current;
@@ -89,7 +99,7 @@ try {
     // Start counterclockwise against the first PROC item. Turning back one
     // detent must work immediately, however far the finger went past the stop.
     await reset();
-    await p.locator("footer").getByText("PROC", { exact: true }).tap();
+    await p.locator("footer").getByText("PROC", { exact: true }).click();
     assert.match(await display(), /PROC.*Select Approach/);
     const proc = await dial("inner");
     await touch("touchStart", proc.point(0));
@@ -115,14 +125,36 @@ try {
     await touch("touchMove", { x: x - 18, y: y - 92 });
     await touch("touchEnd");
     assert.match(await display(), end);
-    await p.touchscreen.tap(x - r, y);
+    if (mobile) await p.touchscreen.tap(x - r, y);
+    else await p.mouse.click(x - r, y);
     assert.match(await display(), model === "430" ? /^SAT / : /^NAVCOM /);
     await reset();
+    if (!mobile) {
+      await p.mouse.move(x + r, y);
+      const wheel = async (horizontal, vertical) => {
+        await p.mouse.wheel(horizontal, vertical);
+        await p.evaluate(() => new Promise(requestAnimationFrame));
+      };
+      await wheel(0, -40);
+      assert.match(await display(), /^TERRAIN /);
+      await wheel(40, 0);
+      assert.match(await display(), /^TERRAIN /);
+      await wheel(0, 40);
+      assert.match(await display(), /^MAP /);
+    }
     console.log(
-      model + "W passed circular touch, stops, reversal, swipe and tap",
+      model +
+        "W passed circular " +
+        pointer +
+        " turns, stops, reversal, drag and tap",
     );
   }
   assert.deepEqual(errors, []);
+  await p.context().close();
+}
+try {
+  await checkDials("mouse");
+  await checkDials("touch");
 } finally {
   await browser.close();
 }

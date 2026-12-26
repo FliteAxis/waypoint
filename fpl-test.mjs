@@ -11,7 +11,10 @@ try {
     p.on("pageerror", (error) => errors.push(error.message));
     await p.clock.install();
     await p.goto("http://127.0.0.1:8430/");
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     const screen = p.locator("article canvas");
     const keys = {
       r: "ArrowRight",
@@ -277,7 +280,10 @@ try {
     await steps(":QZXQZ e", /UNKNOWN WAYPOINT/);
     await steps("c / / d", /FPL to KPWK .*Active leg KARR to KPWK/);
     await p.reload();
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     await steps("FPL u / e", /CATALOG to KPWK.*CHICAGO.*Stored Flight Plan/);
     await steps("/ #menu e", /FPL to KARR .*Direct to KARR/);
     // A previously saved 20th route remains readable and editable. No new
@@ -289,7 +295,10 @@ try {
       ),
     );
     await p.reload();
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     await steps("FPL u / r19 e", /CATALOG .*20 .*Stored Flight Plan/);
     await steps("r :KMDW e / #menu r2 e", /Catalog OK/);
     assert.match(await screen.textContent(), /Catalog full/);

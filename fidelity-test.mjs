@@ -45,7 +45,10 @@ try {
     await p.clock.install();
     await p.goto("http://127.0.0.1:8430/");
     const display = p.locator("article canvas");
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     const out = async () => display.getAttribute("aria-label");
     const buttons = {
       u: "ArrowUp",
@@ -138,7 +141,10 @@ try {
     );
     await step("e", /^USER .*ARAD .*REF OBK/);
     await p.reload();
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     await step(
       (small ? "#small" : "#big") + " #reset r u9 / :ARAD e",
       /^USER .*ARAD .*REF OBK/,
@@ -293,7 +299,10 @@ try {
     scenario = "crossfill, paired receiver tabs";
     const peer = await p.context().newPage();
     await peer.goto("http://127.0.0.1:8430/");
-    await peer.waitForSelector('article canvas[aria-label^="MAP "]');
+    await peer.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await peer.click("#reset");
     await peer.click(small ? "#big" : "#small");
     const cross = small ? "r2 / r3 e" : "r2 / r4 e";
     await step("#reset " + cross + " u", /Crossfill .*METHOD Auto/);

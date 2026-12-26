@@ -138,7 +138,10 @@ try {
     const id = model === 430 ? "#small" : "#big";
     await p.clock.install();
     await p.goto("http://127.0.0.1:8430/");
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     await steps(id + " #reset #startup e", /Database Confirmation/);
     await snap("database");
     await steps("e l5 :64 e r2 e e", /^SAT .*Acquiring/);
@@ -233,7 +236,10 @@ try {
     await snap("create-user");
     await steps(":OBK e :090 e :12 e r3 e", /^USER /, /TEST1/);
     await p.reload();
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     await steps(id + " #reset r3 +4", /^N_USER /, /TEST1/);
     await steps("#reset #direct r2 :WAUKEGAN e", /Confirm KUGN/, /Activate/);
     await snap("direct");

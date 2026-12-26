@@ -49,7 +49,10 @@ try {
   for (const model of ["430", "530"]) {
     const small = model === "430";
     await p.reload();
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     await click(small ? "#small" : "#big");
     await check(/^MAP /);
     assert.equal(

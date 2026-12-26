@@ -66,7 +66,10 @@ try {
     await p.clock.install({ time: new Date("2026-12-22T18:45:00Z") });
     await p.goto(process.env.TRAINER_URL || "http://127.0.0.1:8430/");
     const display = p.locator("article canvas");
-    await p.waitForSelector('article canvas[aria-label^="MAP "]');
+    await p.waitForSelector(
+      'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
+    );
+    await p.click("#reset");
     const out = async () => display.getAttribute("aria-label");
     const buttons = {
       u: "ArrowUp",

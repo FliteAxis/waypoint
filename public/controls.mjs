@@ -10,9 +10,7 @@ function dialGesture(button, down) {
     y = down.clientY - cy;
   const radius = Math.hypot(x, y);
   let mode =
-    down.pointerType === "touch" &&
-    button.dataset.ring !== "push" &&
-    radius >= rect.width * 0.3
+    button.dataset.ring !== "push" && radius >= rect.width * 0.3
       ? "rim"
       : "swipe";
 
@@ -63,6 +61,7 @@ export function bindDials({ rotate, push, volume, course }) {
       blocked = 0,
       dragged = false,
       carried = 0,
+      wheelAxis,
       lastWheel = 0;
     const turn = (step) => {
       // A rejected detent at a list boundary must not animate the ring.
@@ -80,9 +79,15 @@ export function bindDials({ rotate, push, volume, course }) {
       "wheel",
       (e) => {
         e.preventDefault();
-        if (e.timeStamp - lastWheel > 160) carried = 0;
+        if (!wheelAxis || e.timeStamp - lastWheel > 160) {
+          carried = 0;
+          wheelAxis = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? "y" : "x";
+        }
         lastWheel = e.timeStamp;
-        carried -= e.deltaY || e.deltaX;
+        const delta = wheelAxis === "y" ? e.deltaY : e.deltaX;
+        if (!delta) return;
+        if (Math.sign(delta) === Math.sign(carried)) carried = 0;
+        carried -= delta;
         if (e.deltaMode || Math.abs(carried) >= 12) {
           turn(Math.sign(carried));
           carried = 0;

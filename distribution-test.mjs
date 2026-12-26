@@ -35,6 +35,14 @@ try {
     .waitFor();
   assert.ok(await setup.isVisible());
   faa = "done";
+  await p.waitForSelector(
+    'article canvas[aria-label^="Database Confirmation"]',
+  );
+  await p.click("#enter");
+  await p.waitForSelector(
+    'article canvas[aria-label*="Instrument Panel Self-Test"]',
+  );
+  await p.click("#enter");
   await p.waitForSelector('article canvas[aria-label^="MAP "]');
   assert.ok(!(await setup.isVisible()));
   assert.equal(await p.locator("script[data-cf-beacon]").count(), 0);

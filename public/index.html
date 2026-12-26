@@ -47,244 +47,252 @@
       ></a>
     </header>
     <main>
-      <section>
-        <div class="toggle">
-          <button id="big" class="on">GNS 530W</button
-          ><button id="small">GNS 430W</button>
-        </div>
-        <button id="data">Checking FAA data…</button>
-      </section>
-      <article>
-        <label>GARMIN</label><strong>GNS 530W</strong>
-        <button
-          class="card card1"
-          title="Left slot • NavData"
-          aria-label="NavData card slot"
-        ></button>
-        <button
-          class="card card2"
-          title="Right slot • Terrain or flight plans"
-          aria-label="Terrain and flight plan card slot"
-        ></button>
-        <div class="mount"></div>
-        <div class="sensor"></div>
-        <aside>
+      <div class="receiver">
+        <section>
+          <div class="toggle">
+            <button id="big" class="on">GNS 530W</button
+            ><button id="small">GNS 430W</button>
+          </div>
+          <button id="data">Checking FAA data…</button>
+        </section>
+        <article>
+          <label>GARMIN</label><strong>GNS 530W</strong>
           <button
-            class="dial"
-            id="power"
-            title="COM volume • Push for squelch • Turn left to switch off"
-            aria-label="COM power, volume and squelch"
-          >
-            C
-          </button>
-          <span class="cvol">PWR<br />VOL SQ</span>
+            class="card card1"
+            title="Left slot • NavData"
+            aria-label="NavData card slot"
+          ></button>
           <button
-            id="com"
-            title="Transfer COM • Hold for 121.500"
-            aria-label="Transfer COM"
-          >
-            C<span>↕</span>
-          </button>
-          <button
-            class="dial"
-            id="volume"
-            title="VLOC volume • Push for ident"
-            aria-label="VLOC volume and ident"
-          >
-            V
-          </button>
-          <span class="vvol">VOL ID</span>
-          <button id="vloc" title="Transfer VLOC" aria-label="Transfer VLOC">
-            V<span>↕</span>
-          </button>
-        </aside>
-        <div class="display">
-          <canvas
-            width="640"
-            height="468"
-            aria-label="Navigator display"
-          ></canvas>
-        </div>
-        <nav>
-          <div class="range">
+            class="card card2"
+            title="Right slot • Terrain or flight plans"
+            aria-label="Terrain and flight plan card slot"
+          ></button>
+          <div class="mount"></div>
+          <div class="sensor"></div>
+          <aside>
             <button
-              id="out"
-              title="Zoom out"
-              aria-label="Increase range"
-            ></button
-            >RNG<button
-              id="in"
-              title="Zoom in"
-              aria-label="Decrease range"
+              class="dial"
+              id="power"
+              title="COM volume • Push for squelch • Turn left to switch off"
+              aria-label="COM power, volume and squelch"
+            >
+              C
+            </button>
+            <span class="cvol">PWR<br />VOL SQ</span>
+            <button
+              id="com"
+              title="Transfer COM • Hold for 121.500"
+              aria-label="Transfer COM"
+            >
+              C<span>↕</span>
+            </button>
+            <button
+              class="dial"
+              id="volume"
+              title="VLOC volume • Push for ident"
+              aria-label="VLOC volume and ident"
+            >
+              V
+            </button>
+            <span class="vvol">VOL ID</span>
+            <button id="vloc" title="Transfer VLOC" aria-label="Transfer VLOC">
+              V<span>↕</span>
+            </button>
+          </aside>
+          <div class="display">
+            <canvas
+              width="640"
+              height="468"
+              aria-label="Navigator display"
+            ></canvas>
+          </div>
+          <nav>
+            <div class="range">
+              <button
+                id="out"
+                title="Zoom out"
+                aria-label="Increase range"
+              ></button
+              >RNG<button
+                id="in"
+                title="Zoom in"
+                aria-label="Decrease range"
+              ></button>
+            </div>
+            <button id="direct" title="Direct-to" aria-label="Direct-to">
+              <svg
+                viewBox="0 0 38 22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+              >
+                <path d="M10 2h6a9 9 0 0 1 0 18h-6zM1 11h34m-6-6 6 6-6 6" />
+              </svg>
+            </button>
+            <button id="menu">MENU</button
+            ><button id="clear" title="Hold for Default NAV">CLR</button
+            ><button id="enter">ENT</button>
+          </nav>
+          <span class="cv">COM<span>⁄</span><b>VLOC</b></span>
+          <span class="gps">GPS</span
+          ><span class="default">DEFAULT<br />NAV</span>
+          <footer>
+            <button>CDI</button><button>OBS</button><button>MSG</button
+            ><button>FPL</button><button>VNAV</button><button>PROC</button>
+          </footer>
+          <div class="knob left">
+            <button
+              data-ring="outer"
+              title="Outer radio knob"
+              aria-label="Outer radio knob"
             ></button>
-          </div>
-          <button id="direct" title="Direct-to" aria-label="Direct-to">
-            <svg
-              viewBox="0 0 38 22"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="3"
+            <button
+              data-ring="inner"
+              title="Inner radio knob"
+              aria-label="Inner radio knob"
+            ></button>
+            <button
+              data-ring="push"
+              title="Push radio knob"
+              aria-label="Push radio knob"
             >
-              <path d="M10 2h6a9 9 0 0 1 0 18h-6zM1 11h34m-6-6 6 6-6 6" />
-            </svg>
-          </button>
-          <button id="menu">MENU</button
-          ><button id="clear" title="Hold for Default NAV">CLR</button
-          ><button id="enter">ENT</button>
-        </nav>
-        <span class="cv">COM<span>⁄</span><b>VLOC</b></span>
-        <span class="gps">GPS</span
-        ><span class="default">DEFAULT<br />NAV</span>
-        <footer>
-          <button>CDI</button><button>OBS</button><button>MSG</button
-          ><button>FPL</button><button>VNAV</button><button>PROC</button>
-        </footer>
-        <div class="knob left">
-          <button
-            data-ring="outer"
-            title="Outer radio knob"
-            aria-label="Outer radio knob"
-          ></button>
-          <button
-            data-ring="inner"
-            title="Inner radio knob"
-            aria-label="Inner radio knob"
-          ></button>
-          <button
-            data-ring="push"
-            title="Push radio knob"
-            aria-label="Push radio knob"
-          >
-            PUSH<br />C/V
-          </button>
-        </div>
-        <div class="knob right">
-          <button
-            data-ring="outer"
-            title="Outer navigation knob"
-            aria-label="Outer navigation knob"
-          ></button>
-          <button
-            data-ring="inner"
-            title="Inner navigation knob"
-            aria-label="Inner navigation knob"
-          ></button>
-          <button
-            data-ring="push"
-            title="Push navigation knob"
-            aria-label="Push navigation knob"
-          >
-            PUSH<br />CRSR
-          </button>
-        </div>
-        <svg class="grain" aria-hidden="true" width="100%" height="100%">
-          <filter id="cast">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency=".68"
-              numOctaves="3"
-              stitchTiles="stitch"
-            />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#cast)" />
-        </svg>
-      </article>
-      <section class="transport">
-        <button id="play">▶　Run</button
-        ><button id="reset" title="Reset flight">↺</button
-        ><select id="rate" aria-label="Simulation speed">
-          <option>1×</option>
-          <option>2×</option>
-          <option>5×</option>
-          <option>10×</option>
-          <option>30×</option></select
-        ><time>00:00:00</time
-        ><button id="startup" title="Run power-on checks">Startup</button
-        ><button id="receiver" title="Simulate navigation signal loss">
-          Signals</button
-        ><button id="traffic" aria-pressed="false">Traffic</button
-        ><button id="panel" aria-pressed="false">Instruments</button
-        ><button id="flight">Flight<span class="extra"> settings</span></button
-        ><button id="layer"><span class="extra">▱　</span>FAA sectional</button>
-      </section>
-      <section id="trafficStrip" aria-label="Traffic source" hidden>
-        <div><b id="trafficName"></b><span id="trafficInfo"></span></div>
-        <span id="credit" hidden
-          ><a href="https://www.adsb.lol/" target="_blank" rel="noreferrer"
-            >adsb.lol</a
-          >
-          ·
-          <a
-            href="https://opendatacommons.org/licenses/odbl/1-0/"
-            target="_blank"
-            rel="noreferrer"
-            >ODbL</a
-          ></span
-        >
-        <button id="trafficAgain">Restart encounter</button>
-        <button id="trafficDisconnect" hidden>Disconnect</button>
-      </section>
-      <section id="instruments" hidden aria-label="Flight instruments">
-        <div class="courseIndicator">
-          <canvas
-            id="needles"
-            width="500"
-            height="500"
-            aria-label="Course and vertical deviation"
-          ></canvas>
-          <button
-            id="courseDial"
-            aria-label="Turn external OBS course knob"
-            title="Turn OBS to connect the external course selector. Scroll, drag or click either side to turn."
-          >
-            OBS
-          </button>
-        </div>
-        <div class="readouts">
-          <span id="destination"></span><b id="mode"></b
-          ><span id="pathState" hidden></span><span id="advisory"></span>
-        </div>
-        <div class="readouts">
-          <b id="alt"></b><span id="verticalSpeed"></span
-          ><label
-            ><span id="minimumType">DA</span>
-            <input
-              id="minimum"
-              type="number"
-              min="0"
-              max="30000"
-              placeholder="ft"
-          /></label>
-        </div>
-        <div class="trainerKeys">
-          <div class="track">
-            <button data-turn="-5">−5°</button
-            ><button data-turn="-1">−1°</button
-            ><button id="steer">Follow</button><button data-turn="1">+1°</button
-            ><button data-turn="5">+5°</button>
-          </div>
-          <div id="courseControls" hidden>
-            <button id="courseLeft" aria-label="Decrease external course">
-              −1°</button
-            ><button
-              id="courseSync"
-              title="Sync external course to desired track"
-            >
-              CRS</button
-            ><button id="courseRight" aria-label="Increase external course">
-              +1°
+              PUSH<br />C/V
             </button>
           </div>
-          <button hidden id="kingApr">APR</button
-          ><button id="couple">Auto altitude</button
-          ><button id="go">Go around</button>
-          <div>
-            <button data-vs="-100">−100</button
-            ><button data-vs="0">Level</button
-            ><button data-vs="100">+100</button>
+          <div class="knob right">
+            <button
+              data-ring="outer"
+              title="Outer navigation knob"
+              aria-label="Outer navigation knob"
+            ></button>
+            <button
+              data-ring="inner"
+              title="Inner navigation knob"
+              aria-label="Inner navigation knob"
+            ></button>
+            <button
+              data-ring="push"
+              title="Push navigation knob"
+              aria-label="Push navigation knob"
+            >
+              PUSH<br />CRSR
+            </button>
           </div>
-        </div>
-      </section>
+          <svg class="grain" aria-hidden="true" width="100%" height="100%">
+            <filter id="cast">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency=".68"
+                numOctaves="3"
+                stitchTiles="stitch"
+              />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#cast)" />
+          </svg>
+        </article>
+        <section class="transport">
+          <button id="play">▶　Run</button
+          ><button id="reset" title="Reset flight">↺</button
+          ><select id="rate" aria-label="Simulation speed">
+            <option>1×</option>
+            <option>2×</option>
+            <option>5×</option>
+            <option>10×</option>
+            <option>30×</option></select
+          ><time>00:00:00</time
+          ><button id="startup" title="Run power-on checks">Startup</button
+          ><button id="receiver" title="Simulate navigation signal loss">
+            Signals</button
+          ><button id="traffic" aria-pressed="false">Traffic</button
+          ><button id="panel" aria-pressed="false">Instruments</button
+          ><button id="flight">
+            Flight<span class="extra"> settings</span></button
+          ><button id="layer">
+            <span class="extra">▱　</span>FAA sectional
+          </button>
+        </section>
+        <section id="trafficStrip" aria-label="Traffic source" hidden>
+          <div><b id="trafficName"></b><span id="trafficInfo"></span></div>
+          <span id="credit" hidden
+            ><a href="https://www.adsb.lol/" target="_blank" rel="noreferrer"
+              >adsb.lol</a
+            >
+            ·
+            <a
+              href="https://opendatacommons.org/licenses/odbl/1-0/"
+              target="_blank"
+              rel="noreferrer"
+              >ODbL</a
+            ></span
+          >
+          <button id="trafficAgain">Restart encounter</button>
+          <button id="trafficDisconnect" hidden>Disconnect</button>
+        </section>
+      </div>
+      <div class="instrument-dock">
+        <section id="instruments" hidden aria-label="Flight instruments">
+          <div class="courseIndicator">
+            <canvas
+              id="needles"
+              width="500"
+              height="500"
+              aria-label="Course and vertical deviation"
+            ></canvas>
+            <button
+              id="courseDial"
+              aria-label="Turn external OBS course knob"
+              title="Turn OBS to connect the external course selector. Scroll, drag or click either side to turn."
+            >
+              OBS
+            </button>
+          </div>
+          <div class="readouts">
+            <span id="destination"></span><b id="mode"></b
+            ><span id="pathState" hidden></span><span id="advisory"></span>
+          </div>
+          <div class="readouts">
+            <b id="alt"></b><span id="verticalSpeed"></span
+            ><label
+              ><span id="minimumType">DA</span>
+              <input
+                id="minimum"
+                type="number"
+                min="0"
+                max="30000"
+                placeholder="ft"
+            /></label>
+          </div>
+          <div class="trainerKeys">
+            <div class="track">
+              <button data-turn="-5">−5°</button
+              ><button data-turn="-1">−1°</button
+              ><button id="steer">Follow</button
+              ><button data-turn="1">+1°</button
+              ><button data-turn="5">+5°</button>
+            </div>
+            <div id="courseControls" hidden>
+              <button id="courseLeft" aria-label="Decrease external course">
+                −1°</button
+              ><button
+                id="courseSync"
+                title="Sync external course to desired track"
+              >
+                CRS</button
+              ><button id="courseRight" aria-label="Increase external course">
+                +1°
+              </button>
+            </div>
+            <button hidden id="kingApr">APR</button
+            ><button id="couple">Auto altitude</button
+            ><button id="go">Go around</button>
+            <div>
+              <button data-vs="-100">−100</button
+              ><button data-vs="0">Level</button
+              ><button data-vs="100">+100</button>
+            </div>
+          </div>
+        </section>
+      </div>
       <div id="lesson" role="status"></div>
     </main>
     <div class="site-footer" role="contentinfo">
@@ -509,6 +517,11 @@
             max="359" /></label
         ><button>Apply</button>
       </form>
+      <div class="trip-actions">
+        <button id="saveTrip" type="button">Save trip</button>
+        <button id="restoreTrip" type="button">Restore trip</button>
+      </div>
+      <p id="tripStatus" role="status"></p>
     </dialog>
     <dialog id="install" aria-labelledby="installTitle">
       <strong>WAYPOINT　 /　 FIRST LAUNCH</strong>
