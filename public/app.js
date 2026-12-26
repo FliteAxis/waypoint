@@ -1537,7 +1537,11 @@ $("#panel").onclick = () => {
   save("showInstruments", showPanel);
   draw();
   const panel = $("#instruments");
-  if (boot && !panel.hidden && panel.getBoundingClientRect().top >= innerHeight)
+  if (
+    (boot || ui.active?.selfTest || acquiring) &&
+    !panel.hidden &&
+    panel.getBoundingClientRect().top >= innerHeight
+  )
     panel.scrollIntoView({ block: "start" });
 };
 function selfTestCourse() {
