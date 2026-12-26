@@ -57,6 +57,7 @@ export function bindDials({ rotate, push, volume, course }) {
     let gesture,
       downX,
       downY,
+      touchPress = false,
       pending = 0,
       blocked = 0,
       dragged = false,
@@ -74,6 +75,14 @@ export function bindDials({ rotate, push, volume, course }) {
         step * (ring === "outer" ? 16 : 22);
       wheelTarget.dataset.angle = angle;
       wheelTarget.style.setProperty("--turn", angle + "deg");
+    };
+    const press = (x) => {
+      if (!ring && b.id !== "courseDial") volume(b.id === "volume" ? 1 : 0, 0);
+      else if (center) push(left);
+      else {
+        const rect = b.getBoundingClientRect();
+        turn(x < rect.left + rect.width / 2 ? -1 : 1);
+      }
     };
     b.addEventListener(
       "wheel",
@@ -101,6 +110,7 @@ export function bindDials({ rotate, push, volume, course }) {
       gesture = dialGesture(b, e);
       downX = e.clientX;
       downY = e.clientY;
+      touchPress = e.pointerType === "touch";
       pending = 0;
       blocked = 0;
       dragged = false;
@@ -129,14 +139,19 @@ export function bindDials({ rotate, push, volume, course }) {
     b.onlostpointercapture = (e) => {
       if (e.isPrimary) gesture = null;
     };
+    // Tap from the captured touch. Some browsers suppress the synthesized
+    // click when a tap follows a drag on the same control.
+    b.onpointerup = (e) => {
+      if (
+        e.pointerType === "touch" &&
+        b.hasPointerCapture(e.pointerId) &&
+        !dragged
+      )
+        press(downX);
+    };
     b.onclick = (e) => {
-      if (dragged && e.detail) return;
-      if (!ring && b.id !== "courseDial") volume(b.id === "volume" ? 1 : 0, 0);
-      else if (center) push(left);
-      else {
-        const rect = b.getBoundingClientRect();
-        turn(e.detail && downX < rect.left + rect.width / 2 ? -1 : 1);
-      }
+      if (e.detail && (dragged || touchPress)) return;
+      press(e.detail ? downX : Infinity);
     };
   }
 }
