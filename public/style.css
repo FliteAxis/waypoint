@@ -336,27 +336,33 @@ form button {
 }
 #instruments {
   display: grid;
-  margin-top: 10px;
+  width: min(100%, 420px);
+  margin: 10px auto 0;
   padding: 12px;
   background: #111a24;
   border: 1px solid #384655;
   border-radius: 10px;
-  gap: 12px;
+  gap: 16px;
 }
-.instrument-gauges {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.instrument-jumps {
+  display: none;
 }
-.instrument-gauges figure {
-  min-width: 0;
-  margin: 0;
+.flight-gauge {
+  width: min(100%, 252px);
+  margin: 0 auto;
   text-align: center;
 }
-.instrument-gauges figcaption {
-  margin: 7px 0 4px;
-  font: 600 12px monospace;
+.flight-gauge figcaption {
+  margin-bottom: 7px;
+  font: 600 14px monospace;
   color: #d8e1ea;
+}
+.flight-gauge:focus-visible,
+#autopilot-panel:focus-visible,
+#receiver-panel:focus-visible,
+.instrument-jumps a:focus-visible {
+  outline: 2px solid #68dfd1;
+  outline-offset: 2px;
 }
 .courseIndicator {
   position: relative;
@@ -410,11 +416,12 @@ form button {
 .readouts {
   display: grid;
   gap: 3px;
-  font: 11px monospace;
+  margin-top: 8px;
+  font: 13px monospace;
   color: #b6c8dc;
 }
 .readouts b {
-  font-size: 14px;
+  font-size: 16px;
   color: #68dfd1;
 }
 #minimum {
@@ -429,6 +436,7 @@ form button {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  margin-top: 8px;
   color: #b6c8dc;
   font: 12px monospace;
 }
@@ -436,11 +444,11 @@ form button {
 #go {
   color: #ffcd70;
 }
-.trainerKeys,
 .autopilot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  gap: 8px;
+  gap: 9px;
 }
 .autopilot {
   padding: 10px;
@@ -450,22 +458,23 @@ form button {
 }
 .autopilot h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
 }
-.trainerKeys button {
+:is(.autopilot, #courseControls) button {
+  min-height: 44px;
   background: #243342;
-  font-size: 12px;
-  padding: 8px 6px;
+  font-size: 13px;
+  padding: 8px 9px;
   white-space: nowrap;
 }
-.trainerKeys button[aria-pressed="true"] {
+.autopilot button[aria-pressed="true"] {
   background: #29453f;
   color: #99f4ce;
 }
-.trainerKeys button:hover {
+:is(.autopilot, #courseControls) button:hover {
   background: #344859;
 }
-.trainerKeys button:disabled {
+.autopilot button:disabled {
   opacity: 0.45;
 }
 .mode-row,
@@ -477,32 +486,62 @@ form button {
   align-items: center;
 }
 .mode-row {
-  flex-wrap: wrap;
   padding-top: 6px;
   border-top: 1px solid #344355;
 }
-.mode-row span {
-  margin-right: auto;
+.mode-value {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+.mode-value span {
   color: #b6c8dc;
   font-size: 12px;
 }
-.mode-row small {
+.mode-value small {
   color: #99f4ce;
 }
-.mode-row b {
+.mode-value b {
   white-space: nowrap;
   color: #eee1b4;
-  font: 600 12px monospace;
+  font: 600 14px monospace;
 }
 .track button,
 .path-controls button,
 #courseControls button {
   flex: 1;
 }
-@container instrument-dock (min-width: 650px) {
-  #instruments {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
+#courseControls {
+  margin-top: 9px;
+}
+@media (max-width: 680px), (pointer: coarse) and (max-height: 500px) {
+  .instrument-jumps {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #384655;
+    border-radius: 8px;
+    background: #171f2a;
+    box-shadow: 0 3px 10px #08101680;
+  }
+  .instrument-jumps a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border-radius: 5px;
+    color: #bce9e7;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  :is(#heading-gauge, #autopilot-panel, #course-gauge) {
+    scroll-margin-top: 64px;
+  }
+  #receiver-panel {
+    scroll-margin-top: 6px;
   }
 }
 @container (max-width: 940px) {

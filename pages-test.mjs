@@ -232,6 +232,7 @@ try {
     const display = p.locator("article canvas");
     const spin = async (ring, clicks) => {
       const el = p.locator('.right [data-ring="' + ring + '"]');
+      await el.scrollIntoViewIfNeeded();
       const box = await el.boundingBox();
       const x = box.x + box.width * 0.934,
         y = box.y + box.height / 2;
@@ -363,8 +364,9 @@ try {
     assert.ok(!(await p.locator("#terrainInstall").isVisible()));
     assert.match(await p.innerText("#details"), /Web edition/);
     await p.keyboard.press("Escape");
-    for (const size of [390, 1360]) {
-      await p.setViewportSize({ width: size, height: 960 });
+    for (const size of [320, 390, 1360]) {
+      const phone = size <= 390;
+      await p.setViewportSize({ width: size, height: phone ? 650 : 1060 });
       const receiver = p.locator("article");
       const before = await receiver.boundingBox();
       await p.click("#panel");
@@ -373,11 +375,37 @@ try {
       assert.equal(after.width, before.width);
       assert.equal(after.height, before.height);
       assert.ok(panel.x + panel.width <= size);
-      if (size === 390) assert.ok(panel.y >= after.y + after.height);
+      if (phone) assert.ok(panel.y >= after.y + after.height);
       else
         assert.ok(
           panel.x >= after.x + after.width && panel.y < after.y + after.height,
         );
+      const hi = await p.locator("#headingIndicator").boundingBox();
+      const ap = await p.locator("#autopilot-panel").boundingBox();
+      const cdi = await indicator.boundingBox();
+      assert.ok(hi.y + hi.height <= ap.y && ap.y + ap.height <= cdi.y);
+      assert.ok(hi.width >= 230 && hi.width === cdi.width);
+      assert.ok((await p.locator("#altHold").boundingBox()).height >= 44);
+      const jumps = p.locator(".instrument-jumps");
+      assert.equal(await jumps.isVisible(), phone);
+      if (phone) {
+        for (const [label, target] of [
+          ["Heading indicator", "heading-gauge"],
+          ["Autopilot", "autopilot-panel"],
+          ["Course deviation indicator", "course-gauge"],
+          ["Garmin", "receiver-panel"],
+        ]) {
+          const link = jumps.getByRole("link", { name: label, exact: true });
+          if (label === "Autopilot") await link.press("Enter");
+          else await link.click();
+          await p.waitForURL(base + "#" + target);
+          const landmark = await p.locator("#" + target).boundingBox();
+          assert.ok(landmark.y >= -1 && landmark.y < 650, target);
+        }
+        await p.evaluate(() =>
+          history.replaceState(null, "", location.pathname),
+        );
+      }
       if (process.env.CAPTURE && size === 1360)
         await p.screenshot({
           path:

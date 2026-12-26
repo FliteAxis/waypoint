@@ -8139,6 +8139,7 @@ window.onkeydown = (e) => {
     e.ctrlKey ||
     e.metaKey ||
     e.altKey ||
+    e.target.closest?.(".instrument-jumps") ||
     ["SELECT", "INPUT"].includes(e.target.tagName)
   )
     return;
