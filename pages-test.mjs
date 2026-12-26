@@ -49,9 +49,22 @@ try {
   await p.waitForSelector(
     'article canvas[aria-label^="Database Confirmation"]',
   );
+  assert.ok(await p.isVisible("#instruments"));
+  await p.click("#panel");
+  assert.ok(!(await p.isVisible("#instruments")));
+  await p.click("#panel");
+  assert.ok(await p.isVisible("#instruments"));
+  assert.match(
+    await p.getAttribute("#needles", "aria-label"),
+    /Startup.*flags in view/,
+  );
   await p.click("#enter");
   await p.waitForSelector(
     'article canvas[aria-label*="Instrument Panel Self-Test"]',
+  );
+  assert.match(
+    await p.getAttribute("#needles", "aria-label"),
+    /Half left, half up/,
   );
   await p.click("#enter");
   await p.waitForSelector('article canvas[aria-label^="MAP "]');

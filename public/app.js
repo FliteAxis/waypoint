@@ -1536,6 +1536,9 @@ $("#panel").onclick = () => {
   showPanel = !showPanel;
   save("showInstruments", showPanel);
   draw();
+  const panel = $("#instruments");
+  if (boot && !panel.hidden && panel.getBoundingClientRect().top >= innerHeight)
+    panel.scrollIntoView({ block: "start" });
 };
 function selfTestCourse() {
   const selected = externalOBS ? externalCourse : (obsCourse ?? course());
@@ -1543,7 +1546,7 @@ function selfTestCourse() {
 }
 function instrument() {
   const panel = $("#instruments");
-  panel.hidden = !power || !!boot || !showPanel;
+  panel.hidden = !power || !showPanel;
   $("#panel").classList.toggle("on", !panel.hidden);
   $("#panel").setAttribute("aria-pressed", String(!panel.hidden));
   if (panel.hidden) return;
@@ -1577,6 +1580,27 @@ function instrument() {
   $("#vsMode").textContent = !verticalAuto && vs ? "ACTIVE" : "";
   $("#altHold").setAttribute("aria-pressed", String(!verticalAuto && !vs));
   $("#couple").setAttribute("aria-pressed", String(verticalAuto));
+  $("#autopilot-panel").inert = !!boot;
+  $("#headingDial").disabled = !!boot;
+  $("#courseDial").disabled = !!boot;
+  if (boot) {
+    $("#destination").textContent = "";
+    $("#mode").textContent = "STARTUP";
+    $("#advisory").textContent = "";
+    $("#kingApr").hidden = true;
+    $("#courseControls").hidden = true;
+    $("#go").hidden = $("#minimum").closest("label").hidden = true;
+    coupled.hidden = true;
+    drawIndicator(dial, {
+      course: selfTestCourse(),
+      source: "GPS",
+      lateral: null,
+      vertical: null,
+      offline: true,
+    });
+    dial.setAttribute("aria-label", "Startup • NAV and GS flags in view");
+    return;
+  }
   // During the panel check the receiver sends fixed test outputs. Only the
   // OBS card follows the pilot's course selector. Never feed these to guidance.
   if (ui.active?.selfTest && !offline) {
