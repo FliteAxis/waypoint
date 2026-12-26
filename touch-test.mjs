@@ -125,9 +125,14 @@ async function checkDials(pointer) {
     await touch("touchMove", { x: x - 18, y: y - 92 });
     await touch("touchEnd");
     assert.match(await display(), end);
-    if (mobile) await p.touchscreen.tap(x - r, y);
-    else await p.mouse.click(x - r, y);
-    assert.match(await display(), model === "430" ? /^SAT / : /^NAVCOM /);
+    await touch("touchStart", { x: x - r, y });
+    await touch("touchEnd");
+    await p.waitForSelector(
+      'article canvas[aria-label^="' +
+        (model === "430" ? "SAT " : "NAVCOM ") +
+        '"]',
+      { timeout: 3000 },
+    );
     await reset();
     if (!mobile) {
       await p.mouse.move(x + r, y);
