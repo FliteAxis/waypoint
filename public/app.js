@@ -5,7 +5,7 @@ import {
   capturePath,
   offerHold,
 } from "./guidance.mjs";
-import { drawIndicator } from "./cdi.mjs";
+import { drawHeadingIndicator, drawIndicator } from "./cdi.mjs";
 import {
   bestApproach,
   airportRadio,
@@ -557,6 +557,7 @@ let pos,
   plan,
   index,
   track,
+  selectedHeading,
   speed,
   auto,
   running,
@@ -1450,7 +1451,6 @@ function connectCourseSelector() {
   externalCourse =
     Math.round(gps ? course() : (guidance()?.axis ?? vorCourse)) % 360;
   externalOBS = true;
-  showPanel = true;
 }
 function changeExternal(delta) {
   if (!externalOBS || equipment.has("429-1")) return;
@@ -1529,10 +1529,11 @@ function faultMenu() {
     }),
   ]);
 }
-let showPanel = false,
+let showPanel = load("showInstruments", true) !== false,
   vorCourse = 0;
 $("#panel").onclick = () => {
   showPanel = !showPanel;
+  save("showInstruments", showPanel);
   draw();
 };
 function selfTestCourse() {
@@ -1541,10 +1542,9 @@ function selfTestCourse() {
 }
 function instrument() {
   const panel = $("#instruments");
-  panel.hidden = !power || !!boot || (!flying() && !showPanel);
+  panel.hidden = !power || !!boot || !showPanel;
   $("#panel").classList.toggle("on", !panel.hidden);
   $("#panel").setAttribute("aria-pressed", String(!panel.hidden));
-  $("#panel").disabled = flying();
   if (panel.hidden) return;
   $("#courseControls").hidden = !externalOBS;
   // Keep the simulated geometry in true degrees. The card and its readout
@@ -1557,10 +1557,25 @@ function instrument() {
   const dial = $("#needles");
   const coupled = $("#pathState");
   const offline = gadFailed();
-  $("#steer").textContent = (auto ? "Follow " : "TRK ") + deg(track);
+  const heading = mod(track - variation, 360);
+  const bug = mod(selectedHeading - variation, 360);
+  $("#headingReadout").textContent = courseLabel(track);
+  $("#headingTarget").textContent = courseLabel(selectedHeading);
+  drawHeadingIndicator($("#headingIndicator"), heading, bug);
+  $("#headingIndicator").setAttribute(
+    "aria-label",
+    "Heading " +
+      courseLabel(track) +
+      " • Selected " +
+      courseLabel(selectedHeading),
+  );
+  $("#steer").setAttribute("aria-pressed", String(auto));
+  $("#headingMode").setAttribute("aria-pressed", String(!auto));
   $("#alt").textContent = altText(altitude).toLowerCase();
   $("#verticalSpeed").textContent = verticalText(vs).toLowerCase();
-  $("#couple").textContent = verticalAuto ? "Auto altitude" : "Manual VS";
+  $("#vsMode").textContent = !verticalAuto && vs ? "ACTIVE" : "";
+  $("#altHold").setAttribute("aria-pressed", String(!verticalAuto && !vs));
+  $("#couple").setAttribute("aria-pressed", String(verticalAuto));
   // During the panel check the receiver sends fixed test outputs. Only the
   // OBS card follows the pilot's course selector. Never feed these to guidance.
   if (ui.active?.selfTest && !offline) {
@@ -1799,6 +1814,12 @@ $("#couple").onclick = () => {
   vs = 0;
   draw();
 };
+$("#altHold").onclick = () => {
+  if (kingState === "APR") kingState = "Enabled";
+  verticalAuto = false;
+  vs = 0;
+  draw();
+};
 for (const b of document.querySelectorAll("[data-vs]"))
   b.onclick = () => {
     verticalAuto = false;
@@ -1810,14 +1831,26 @@ for (const b of document.querySelectorAll("[data-vs]"))
   };
 $("#steer").onclick = () => {
   if (kingState === "APR") kingState = "Enabled";
-  auto = !auto;
+  auto = true;
+  draw();
+};
+$("#headingMode").onclick = () => {
+  if (kingState === "APR") kingState = "Enabled";
+  if (auto) selectedHeading = track;
+  auto = false;
   draw();
 };
 for (const b of document.querySelectorAll("[data-turn]"))
   b.onclick = () => {
-    auto = false;
     if (kingState === "APR") kingState = "Enabled";
-    track = mod(Math.round(track) + Number(b.dataset.turn), 360);
+    if (auto) selectedHeading = track;
+    auto = false;
+    selectedHeading = mod(
+      Math.round(selectedHeading) + Number(b.dataset.turn),
+      360,
+    );
+    // While paused, heading controls also let the instructor set up an intercept.
+    if (!running) track = selectedHeading;
     draw();
   };
 $("#go").onclick = () => {
@@ -3556,6 +3589,7 @@ function reset() {
   origin = pts.get(plan[0]);
   pos = advance(origin, course(), 8);
   track = leg()[1];
+  selectedHeading = track;
   speed = 125;
   auto = gps = true;
   elapsed = 0;
@@ -3587,6 +3621,10 @@ function tick(dt) {
     return;
   }
   aux.tick(dt);
+  if (!auto) {
+    const error = mod(selectedHeading - track + 180, 360) - 180;
+    track = mod(track + clamp(error, -3 * dt, 3 * dt), 360);
+  }
   if (!flying() && !verticalAuto)
     altitude = clamp(altitude + (vs * dt) / 60, -1500, 30000);
   if (dr && flying()) {
@@ -6405,20 +6443,7 @@ function drawFrame() {
   drawBody();
   if (!power) return;
   if (boot) {
-    drawBoot(canvas.height);
-    canvas.ariaLabel =
-      [
-        "",
-        "Welcome",
-        "Database Confirmation",
-        "Data card removed - Unit will restart in 30 seconds",
-        "User waypoints only",
-      ][boot] +
-      (!navCard && boot === 2 ? " No Jeppesen Aviation Database" : "") +
-      (invalidNavCard && boot !== 1
-        ? " Aviation database integrity error"
-        : "") +
-      (boot === 4 ? " All data referenced to True North" : "");
+    canvas.ariaLabel = drawBoot(canvas.height);
     return;
   }
   if (ui.active) {
@@ -8173,6 +8198,7 @@ window.onkeydown = (e) => {
   draw();
 };
 function model(small) {
+  const restartIntro = compact !== small && (boot === 1 || boot === 2);
   if (page === "MSG" && messageResume) toggleMessages();
   const startup = ui.active?.selfTest;
   if (!startup) ui.close();
@@ -8201,7 +8227,8 @@ function model(small) {
   $("strong").textContent = small ? "GNS 430W" : "GNS 530W";
   $("#big").classList.toggle("on", !small);
   $("#small").classList.toggle("on", small);
-  draw();
+  if (restartIntro) bootStart();
+  else draw();
 }
 $("#big").onclick = () => model(false);
 $("#small").onclick = () => model(true);
@@ -8299,6 +8326,7 @@ $("#restoreTrip").onclick = () => {
   pos = trip.position;
   origin = trip.origin;
   ({ altitude, speed, track, auto, elapsed } = trip);
+  selectedHeading = track;
   relief.prepare(pos, 6);
   show("MAP");
 };
@@ -8359,6 +8387,7 @@ $("#setup").onsubmit = (e) => {
   speed = +form.speed.value;
   auto = !form.mode.selectedIndex;
   track = auto ? leg()[1] : +form.track.value;
+  selectedHeading = track;
   if (!auto) arrived = false;
   $("#settings").close();
   if (traffic.installed && start) {
@@ -8386,6 +8415,7 @@ const enroute = () => routeInfo()?.core || currentRoute();
 const reminders = [];
 let boot = 0,
   bootTimer,
+  bootStarted = 0,
   measure = null,
   panLocation = null,
   obsCourse = null,
@@ -8569,6 +8599,14 @@ const aux = utilities({
     ),
   ],
 });
+const bootStageMs = 700;
+const startupPages = () => [
+  "Welcome",
+  "Software check",
+  ...(compact
+    ? ["Land, terrain and obstacles", "Aviation data", "Terrain advisory"]
+    : ["Aviation data", "Land, terrain and obstacles"]),
+];
 function bootStart() {
   restoreEquipment();
   reminders.length = 0;
@@ -8590,17 +8628,26 @@ function bootStart() {
   resetHazard();
   ui.close();
   boot = 1;
+  bootStarted = performance.now();
   applyDisplay();
   running = false;
   power = true;
   levels[0] = Math.max(1, levels[0]);
-  clearTimeout(bootTimer);
-  bootTimer = setTimeout(() => {
-    if (boot === 1 && power) {
-      boot = 2;
-      draw();
+  clearInterval(bootTimer);
+  bootTimer = setInterval(() => {
+    if (boot !== 1 || !power) {
+      clearInterval(bootTimer);
+      return;
     }
-  }, 1700);
+    if (
+      performance.now() - bootStarted >=
+      startupPages().length * bootStageMs
+    ) {
+      boot = 2;
+      clearInterval(bootTimer);
+    }
+    draw();
+  }, bootStageMs);
   draw();
 }
 function bootStep() {
@@ -8609,11 +8656,7 @@ function bootStep() {
     if (navDataUsable()) bootStart();
     return;
   }
-  if (boot === 1) {
-    boot = 2;
-    draw();
-    return;
-  }
+  if (boot !== 2) return;
   boot = 0;
   terrainFailed = rightSlot !== "Terrain" || !obstacles || !relief.index.base;
   aux.selfTest(() => {
@@ -8740,55 +8783,126 @@ function drawBoot(H) {
         601,
       ),
     );
-    return;
+    return boot === 3
+      ? "Data card removed - Unit will restart in 30 seconds"
+      : "User waypoints only" +
+          (invalidNavCard ? " Aviation database integrity error" : "") +
+          " All data referenced to True North";
   }
   if (boot === 1) {
-    text("GARMIN", 320, H * 0.36, 58, white, "center");
-    text(compact ? "GNS 430W" : "GNS 530W", 320, H * 0.55, 32, cyan, "center");
-    text("SELF TEST   •   SIMULATOR", 320, H * 0.78, 21, green, "center");
-    return;
+    const screens = startupPages();
+    const page =
+      screens[
+        Math.min(
+          screens.length - 1,
+          Math.floor((performance.now() - bootStarted) / bootStageMs),
+        )
+      ];
+    const detail = {
+      Welcome: compact ? "GNS 430W • TRAINING" : "GNS 530W • TRAINING",
+      "Software check": "RECEIVER MODEL • GPS / WAAS",
+      "Land, terrain and obstacles": "NATURAL EARTH • USGS • FAA",
+      "Aviation data": navDataUsable()
+        ? "FAA NASR AND CIFP"
+        : "NAVDATA CARD UNAVAILABLE",
+      "Terrain advisory": "TERRAIN FOR SIMULATED AWARENESS ONLY",
+    }[page];
+    text("WAYPOINT", 320, H * 0.31, 52, cyan, "center");
+    text(page.toUpperCase(), 320, H * 0.57, 28, white, "center", 574);
+    text(detail, 320, H * 0.77, 22, green, "center", 574);
+    return page;
   }
-  box(0, 0, 640, 41, blue);
-  text("DATABASE CONFIRMATION", 320, 21, 23, white, "center");
+
+  text(
+    "WAYPOINT / DATABASE CONFIRMATION",
+    320,
+    H * 0.09,
+    26,
+    cyan,
+    "center",
+    590,
+  );
+  const navError = invalidNavCard
+    ? "Aviation database integrity error"
+    : "No Jeppesen Aviation Database";
   const rows = [
+    ["FAA NASR", navDataUsable() ? db : null],
     [
-      "NAV DATA",
-      invalidNavCard
-        ? "Aviation database integrity error"
-        : navCard
-          ? "FAA NASR   " + db.date
-          : "No Jeppesen Aviation Database",
+      "CIFP " + (navDataUsable() && procedures?.cycle ? procedures.cycle : ""),
+      navDataUsable() ? procedures : null,
     ],
     [
-      "PROCEDURES",
-      !navDataUsable()
-        ? "Limited to user defined waypoints"
-        : "CIFP " +
-          (procedures?.cycle || "") +
-          "  " +
-          (procedures?.date || "---"),
+      "FAA OBSTACLES",
+      rightSlot === "Terrain" && obstacles ? obstacleMeta : null,
     ],
-    ["EXPIRES", navDataUsable() ? db.expires : "---"],
-    [
-      "TERRAIN",
-      hasTransfer()
-        ? "FLIGHT PLAN CARD"
-        : !rightSlot
-          ? "CARD MISSING"
-          : relief.index.base
-            ? "USGS GMTED • SIM"
-            : "MISSING",
-    ],
-    ["USAGE", "TRAINING ONLY"],
   ];
-  rows.forEach(([key, v], i) => {
-    const y = 66 + (i * (H - 132)) / 4;
-    text(key, 27, y, 23, cyan);
-    text(v, 610, y, 25, green, "right", 363);
+  text("DATA SET", 26, H * 0.23, 23, cyan);
+  text("EFFECTIVE", 345, H * 0.23, 23, cyan, "center");
+  text("EXPIRES", 520, H * 0.23, 23, cyan, "center");
+  const now = new Date().toISOString().slice(0, 10);
+  rows.forEach(([name, layer], i) => {
+    const y = H * (0.34 + i * 0.11);
+    const inCycle = layer && layer.date <= now && now < layer.expires;
+    text(name, 26, y, 23, white, "left", 221);
+    text(
+      layer?.date || "—",
+      345,
+      y,
+      25,
+      inCycle ? green : yellow,
+      "center",
+      165,
+    );
+    text(
+      layer?.expires || "—",
+      520,
+      y,
+      25,
+      inCycle ? green : yellow,
+      "center",
+      165,
+    );
   });
-  box(0, H - 40, 640, 40, blue);
-  text("ENT • ACKNOWLEDGE DATABASES", 320, H - 19, 22, white, "center");
+  const terrain = hasTransfer()
+    ? "FLIGHT PLAN CARD"
+    : rightSlot === "Terrain" && relief.index.base
+      ? "USGS GMTED2010"
+      : "UNAVAILABLE";
+  text("TERRAIN / " + terrain, 26, H * 0.68, 22, white, "left", 574);
+  text(
+    navDataUsable()
+      ? compact
+        ? "TRAINING ONLY"
+        : "TRAINING ONLY • TERRAIN AWARENESS"
+      : navError,
+    26,
+    H * 0.8,
+    21,
+    yellow,
+    "left",
+    574,
+  );
+  if (!navDataUsable())
+    text("Limited to user defined waypoints", 26, H * 0.89, 19, white);
+  text("ENT · OK?", 611, H * 0.92, 22, cyan, "right");
+  return (
+    "Database Confirmation" +
+    (navDataUsable() ? "" : " " + navError) +
+    rows
+      .filter(([, layer]) => layer)
+      .map(
+        ([name, layer]) =>
+          " • " +
+          name +
+          " effective " +
+          layer.date +
+          " expires " +
+          layer.expires,
+      )
+      .join("")
+  );
 }
+
 function setupMap() {
   const group = (name, fields) =>
     action(name, () => ui.open(name, fields, { selectChoices: true }));

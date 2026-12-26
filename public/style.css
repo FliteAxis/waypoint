@@ -335,20 +335,34 @@ form button {
   display: none;
 }
 #instruments {
+  display: grid;
   margin-top: 10px;
-  padding: 8px 12px;
+  padding: 12px;
   background: #111a24;
   border: 1px solid #384655;
   border-radius: 10px;
-  gap: 8px;
+  gap: 12px;
+}
+.instrument-gauges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.instrument-gauges figure {
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+.instrument-gauges figcaption {
+  margin: 7px 0 4px;
+  font: 600 12px monospace;
+  color: #d8e1ea;
 }
 .courseIndicator {
   position: relative;
-  width: clamp(135px, 19cqw, 180px);
-  flex-shrink: 0;
 }
-#needles {
-  position: static;
+#needles,
+#headingIndicator {
   display: block;
   width: 100%;
   height: auto;
@@ -395,12 +409,12 @@ form button {
 }
 .readouts {
   display: grid;
-  gap: 7px;
-  font: 13px monospace;
+  gap: 3px;
+  font: 11px monospace;
   color: #b6c8dc;
 }
 .readouts b {
-  font-size: 17px;
+  font-size: 14px;
   color: #68dfd1;
 }
 #minimum {
@@ -410,25 +424,43 @@ form button {
   margin: 0;
   font: 13px monospace;
 }
+.minimum-setting:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: #b6c8dc;
+  font: 12px monospace;
+}
 #advisory,
 #go {
   color: #ffcd70;
 }
-.trainerKeys {
+.trainerKeys,
+.autopilot {
   display: grid;
-  gap: 5px;
-  grid-template-columns: 1fr 1fr;
+  min-width: 0;
+  gap: 8px;
 }
-.trainerKeys div {
-  grid-column: span 2;
-  display: flex;
-  gap: 5px;
+.autopilot {
+  padding: 10px;
+  background: #171f2a;
+  border: 1px solid #344355;
+  border-radius: 8px;
+}
+.autopilot h2 {
+  margin: 0;
+  font-size: 13px;
 }
 .trainerKeys button {
-  flex: 1;
   background: #243342;
   font-size: 12px;
-  padding: 9px;
+  padding: 8px 6px;
+  white-space: nowrap;
+}
+.trainerKeys button[aria-pressed="true"] {
+  background: #29453f;
+  color: #99f4ce;
 }
 .trainerKeys button:hover {
   background: #344859;
@@ -436,36 +468,41 @@ form button {
 .trainerKeys button:disabled {
   opacity: 0.45;
 }
-@media (max-width: 680px) {
-  #instruments {
-    justify-content: center;
-    gap: 14px;
-  }
-  .courseIndicator {
-    width: 124px;
-    height: auto;
-  }
-  .readouts b {
-    font-size: 14px;
-  }
-  .trainerKeys {
-    width: 100%;
-  }
+.mode-row,
+.track,
+.path-controls,
+#courseControls:not([hidden]) {
+  display: flex;
+  gap: 5px;
+  align-items: center;
 }
-.trainerKeys .track button {
-  padding: 6px 7px;
+.mode-row {
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid #344355;
+}
+.mode-row span {
+  margin-right: auto;
+  color: #b6c8dc;
+  font-size: 12px;
+}
+.mode-row small {
+  color: #99f4ce;
+}
+.mode-row b {
   white-space: nowrap;
+  color: #eee1b4;
+  font: 600 12px monospace;
 }
-#steer {
-  min-width: 88px;
-  color: #68dfd1;
+.track button,
+.path-controls button,
+#courseControls button {
+  flex: 1;
 }
-@media (max-width: 740px) {
+@container instrument-dock (min-width: 650px) {
   #instruments {
-    justify-content: center;
-  }
-  .trainerKeys {
-    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
   }
 }
 @container (max-width: 940px) {
@@ -502,16 +539,6 @@ form button {
     padding-left: 6px;
     font-size: 12px;
   }
-  #instruments {
-    padding: 7px;
-    gap: 5px;
-  }
-  .trainerKeys button {
-    padding: 7px 6px;
-  }
-  .readouts b {
-    font-size: 15px;
-  }
 }
 @container (max-width: 655px) {
   .transport {
@@ -524,9 +551,6 @@ form button {
   .transport button {
     padding: 8px;
   }
-}
-.trainerKeys:has(#go[hidden]) #couple {
-  grid-column: span 2;
 }
 @container (max-width: 795px) {
   .transport .extra {
@@ -562,26 +586,8 @@ form button {
 }
 @media (min-width: 700px) {
   @container instrument-dock (max-width: 320px) {
-    #instruments:not([hidden]) {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      justify-items: center;
+    #instruments {
       margin-top: calc(42px + var(--receiver-width) * 0.0245);
-      padding: 12px;
-      text-align: center;
-    }
-    #instruments .courseIndicator,
-    #instruments .trainerKeys {
-      grid-column: 1 / -1;
-    }
-    #instruments .courseIndicator {
-      width: min(100%, 214px);
-    }
-    #instruments .trainerKeys {
-      width: 100%;
-    }
-    #instruments .trainerKeys button {
-      padding: 9px 5px;
     }
   }
 }
@@ -768,9 +774,6 @@ form button {
   font-size: 14px;
 }
 
-#kingApr {
-  grid-column: span 2;
-}
 #kingApr[aria-pressed="true"] {
   color: #72facb;
 }

@@ -193,9 +193,13 @@ try {
     await until(/ABORT|Service TERM CDI 1.00 NM/);
     await step("MSG", /Abort Approach/i);
     scenario = "removable cards";
-    const powerUp = "#cardPower e e e";
-    await step(
-      "#reset .card2 #cardPower #sampleCard " + powerUp,
+    const powerUp = async (commands, expected) => {
+      await step(commands + " #cardPower", /^Welcome/);
+      await p.clock.fastForward(4000);
+      await step("e e", expected);
+    };
+    await powerUp(
+      "#reset .card2 #cardPower #sampleCard",
       /^TRANSFER .*TRAINING.FPL/,
     );
     await snapshot("card");
@@ -204,7 +208,7 @@ try {
     await step("e l2 u e e", /WPT import successful/);
     await step("e / d", /^CATALOG /);
     assert.equal(await p.isDisabled("#play"), true);
-    await step(".card1 #cardPower #terrainCard " + powerUp, /^SAT /);
+    await powerUp(".card1 #cardPower #terrainCard", /^SAT /);
     await p.clock.fastForward(4600);
     await step("FPL u", /^CATALOG .*KARR \/ KUGN/);
     await step("d", /^FPL /);
@@ -212,13 +216,15 @@ try {
     await p.clock.fastForward(29000);
     await step("", /^Data card removed/);
     await p.clock.fastForward(1100);
+    await step("", /^Welcome/);
+    await p.clock.fastForward(4000);
     await step(
-      "e",
+      "",
       /No Jeppesen Aviation Database/,
       /Limited to user defined waypoints/,
     );
     await step("e e", /^User waypoints only/, /US001/);
-    await step(".card1 #cardPower #leftSlot " + powerUp, /^SAT /);
+    await powerUp(".card1 #cardPower #leftSlot", /^SAT /);
     await step(
       ".card1 #leftSlot .card1 #leftSlot #cards>.close",
       /Data card removed/,
@@ -236,7 +242,7 @@ try {
         })),
       );
       await p.getByText(/Right FPL/).waitFor();
-      await step(powerUp, /TRANSFER .*CARD0.FPL/);
+      await powerUp("", /TRANSFER .*CARD0.FPL/);
     };
     const xml =
       '<flight-plan xmlns="http://www8.garmin.com/xmlschemas/FlightPlan/v1"><waypoint-table><waypoint><identifier>US001</identifier><type>USER WAYPOINT</type><lat>43.21</lat><lon>-88.1</lon></waypoint></waypoint-table><route><route-point><waypoint-identifier>US001</waypoint-identifier><waypoint-type>USER WAYPOINT</waypoint-type></route-point></route></flight-plan>';
@@ -257,7 +263,7 @@ try {
     await step("e u e e e", /Flight plan import failed/);
     await step("e u e e e", /Flight plan import failed/);
     assert.deepEqual(await stored(), result);
-    await step(".card2 #cardPower #emptySlot " + powerUp, /^SAT /);
+    await powerUp(".card2 #cardPower #emptySlot", /^SAT /);
     await p.clock.fastForward(4800);
     await step("MSG", /TERRAIN has failed/i);
     scenario = "Synthetic exclusion and route geometry";

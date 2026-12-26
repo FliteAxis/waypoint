@@ -204,7 +204,8 @@
           ><button id="receiver" title="Simulate navigation signal loss">
             Signals</button
           ><button id="traffic" aria-pressed="false">Traffic</button
-          ><button id="panel" aria-pressed="false">Instruments</button
+          ><button id="panel" aria-pressed="true" aria-controls="instruments">
+            Instruments</button
           ><button id="flight">
             Flight<span class="extra"> settings</span></button
           ><button id="layer">
@@ -231,28 +232,94 @@
       </div>
       <div class="instrument-dock">
         <section id="instruments" hidden aria-label="Flight instruments">
-          <div class="courseIndicator">
-            <canvas
-              id="needles"
-              width="500"
-              height="500"
-              aria-label="Course and vertical deviation"
-            ></canvas>
-            <button
-              id="courseDial"
-              aria-label="Turn external OBS course knob"
-              title="Turn OBS to connect the external course selector. Scroll, drag or click either side to turn."
-            >
-              OBS
-            </button>
+          <div class="instrument-gauges">
+            <figure>
+              <div class="courseIndicator">
+                <canvas
+                  id="needles"
+                  width="500"
+                  height="500"
+                  aria-label="Course and vertical deviation"
+                ></canvas>
+                <button
+                  id="courseDial"
+                  aria-label="Turn external OBS course knob"
+                  title="Turn OBS to connect the external course selector. Scroll, drag or click either side to turn."
+                >
+                  OBS
+                </button>
+              </div>
+              <figcaption>CDI</figcaption>
+              <div class="readouts">
+                <span id="destination"></span><b id="mode"></b>
+                <span id="pathState" hidden></span><span id="advisory"></span>
+              </div>
+            </figure>
+            <figure>
+              <canvas
+                id="headingIndicator"
+                width="500"
+                height="500"
+                aria-label="Heading indicator"
+              ></canvas>
+              <figcaption>HDG <strong id="headingReadout"></strong></figcaption>
+            </figure>
           </div>
-          <div class="readouts">
-            <span id="destination"></span><b id="mode"></b
-            ><span id="pathState" hidden></span><span id="advisory"></span>
-          </div>
-          <div class="readouts">
-            <b id="alt"></b><span id="verticalSpeed"></span
-            ><label
+          <div class="trainerKeys">
+            <div id="courseControls" hidden>
+              <button id="courseLeft" aria-label="Decrease external course">
+                −1°
+              </button>
+              <button
+                id="courseSync"
+                title="Sync external course to desired track"
+              >
+                CRS
+              </button>
+              <button id="courseRight" aria-label="Increase external course">
+                +1°
+              </button>
+            </div>
+            <section class="autopilot" aria-label="Autopilot">
+              <h2>Autopilot</h2>
+              <div class="mode-row">
+                <span>Heading</span><b id="headingTarget"></b>
+                <button id="headingMode" aria-pressed="false">HDG</button>
+                <button id="steer" aria-pressed="true">NAV</button>
+              </div>
+              <div class="track">
+                <button data-turn="-5">−5°</button
+                ><button data-turn="-1">−1°</button>
+                <button data-turn="1">+1°</button
+                ><button data-turn="5">+5°</button>
+              </div>
+              <div class="mode-row">
+                <span>Vertical speed <small id="vsMode"></small></span
+                ><b id="verticalSpeed"></b>
+                <button
+                  data-vs="-100"
+                  aria-label="Decrease vertical speed by 100 feet per minute"
+                >
+                  −100
+                </button>
+                <button
+                  data-vs="100"
+                  aria-label="Increase vertical speed by 100 feet per minute"
+                >
+                  +100
+                </button>
+              </div>
+              <div class="mode-row">
+                <span>Altitude</span><b id="alt"></b>
+                <button id="altHold" aria-pressed="false">ALT HOLD</button>
+              </div>
+              <div class="path-controls">
+                <button id="couple" aria-pressed="true">PATH</button>
+                <button hidden id="kingApr">APR</button>
+                <button id="go">Go around</button>
+              </div>
+            </section>
+            <label class="minimum-setting"
               ><span id="minimumType">DA</span>
               <input
                 id="minimum"
@@ -260,36 +327,8 @@
                 min="0"
                 max="30000"
                 placeholder="ft"
-            /></label>
-          </div>
-          <div class="trainerKeys">
-            <div class="track">
-              <button data-turn="-5">−5°</button
-              ><button data-turn="-1">−1°</button
-              ><button id="steer">Follow</button
-              ><button data-turn="1">+1°</button
-              ><button data-turn="5">+5°</button>
-            </div>
-            <div id="courseControls" hidden>
-              <button id="courseLeft" aria-label="Decrease external course">
-                −1°</button
-              ><button
-                id="courseSync"
-                title="Sync external course to desired track"
-              >
-                CRS</button
-              ><button id="courseRight" aria-label="Increase external course">
-                +1°
-              </button>
-            </div>
-            <button hidden id="kingApr">APR</button
-            ><button id="couple">Auto altitude</button
-            ><button id="go">Go around</button>
-            <div>
-              <button data-vs="-100">−100</button
-              ><button data-vs="0">Level</button
-              ><button data-vs="100">+100</button>
-            </div>
+              />
+            </label>
           </div>
         </section>
       </div>

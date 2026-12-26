@@ -133,7 +133,9 @@ try {
     };
     await step(small ? "#small" : "#big", /^MAP /);
     scenario = "power";
-    await step("#startup e e", /Self-Test OK/);
+    await step("#startup", /^Welcome/);
+    await p.clock.fastForward(4000);
+    await step("e", /Self-Test OK/);
     await snapshot("self-test");
     await step("l5 :65 e", /Self-Test FOB/);
     await step("r2 e l4", /FOB 65/);

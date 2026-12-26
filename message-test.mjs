@@ -328,8 +328,10 @@ try {
     await step("MSG #receiver r17 e r4 e MSG", /NRST key released/);
     await step("MSG #receiver r17 e r4 e", /^NRST /);
     scenario = "Card integrity fault, limited mode and recovery";
+    await step("#reset .card1 #cardPower #badNav #cardPower", /^Welcome/);
+    await p.clock.fastForward(4000);
     await step(
-      "#reset .card1 #cardPower #badNav #cardPower e",
+      "",
       /Database Confirmation Aviation database integrity error/,
       /Aviation database integrity error/,
     );
@@ -340,7 +342,9 @@ try {
     );
     assert(await p.isDisabled("#play"));
     await step("FPL", /^User waypoints only/);
-    await step(".card1 #cardPower #badNav #cardPower e e e", /^SAT /);
+    await step(".card1 #cardPower #badNav #cardPower", /^Welcome/);
+    await p.clock.fastForward(4000);
+    await step("e e", /^SAT /);
     await p.clock.fastForward(4600);
     await step("", /^MAP /);
     assert(!(await p.isDisabled("#play")));

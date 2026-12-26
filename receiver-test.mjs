@@ -142,7 +142,9 @@ try {
       'article canvas:is([aria-label="Welcome"], [aria-label^="Database Confirmation"])',
     );
     await p.click("#reset");
-    await steps(id + " #reset #startup e", /Database Confirmation/);
+    await steps(id + " #reset #startup", /^Welcome/);
+    await p.clock.fastForward(4000);
+    await steps("", /Database Confirmation/);
     await snap("database");
     await steps("e l5 :64 e r2 e e", /^SAT .*Acquiring/);
     await steps("#reset r2 / e r3", /FOB 64.0 GAL/);
@@ -158,7 +160,7 @@ try {
     await steps("#reset + #in #in #in #in", /^TERRAIN /, /FAA OBSTACLES/);
     await snap("terrain");
     await steps("#menu e", /^TERRAIN /, /TER INHB/);
-    await steps("#reset #volume #panel", / ID/);
+    await steps("#reset #volume", / ID/);
     await steps("#volume");
     await p.locator("footer").getByText("CDI").click();
     await steps("OBS :045 e e", /^MAP/);

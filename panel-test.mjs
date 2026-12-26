@@ -283,9 +283,25 @@ try {
         document.querySelector("article canvas").ariaLabel,
       ),
     );
-    if ((await screen.getAttribute("aria-label")) === "Welcome")
-      await key("Enter");
-    await check(/Database Confirmation/);
+    await key("Enter");
+    await check(/^Welcome/);
+    for (const stage of [
+      /^Software check/,
+      ...(small
+        ? [
+            /^Land, terrain and obstacles/,
+            /^Aviation data/,
+            /^Terrain advisory/,
+          ]
+        : [/^Aviation data/, /^Land, terrain and obstacles/]),
+    ]) {
+      await p.clock.runFor(700);
+      await check(stage);
+    }
+    await p.clock.runFor(700);
+    await check(/^Database Confirmation.*CIFP .*effective .*expires /);
+    assert.match(await screen.textContent(), /EXPIRES/);
+    await shot(model + "-database");
     await key("Enter");
     await check(/Instrument Panel Self-Test OK/);
     await outer();

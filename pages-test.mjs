@@ -55,6 +55,27 @@ try {
   );
   await p.click("#enter");
   await p.waitForSelector('article canvas[aria-label^="MAP "]');
+  assert.equal(await p.getAttribute("#panel", "aria-pressed"), "true");
+  assert.ok(await p.isVisible("#headingIndicator"));
+  assert.ok(await p.isVisible("#needles"));
+  const heading = await p.getAttribute("#headingIndicator", "aria-label");
+  await p.click("#headingMode");
+  await p.click('[data-turn="5"]');
+  const selected = await p.getAttribute("#headingIndicator", "aria-label");
+  assert.notEqual(selected, heading);
+  await p.click('[data-vs="100"]');
+  assert.equal(await p.innerText("#verticalSpeed"), "100 fpm");
+  assert.equal(await p.getAttribute("#headingMode", "aria-pressed"), "true");
+  assert.equal(
+    await p.getAttribute("#headingIndicator", "aria-label"),
+    selected,
+  );
+  await p.click("#altHold");
+  assert.equal(await p.innerText("#verticalSpeed"), "0 fpm");
+  assert.equal(await p.getAttribute("#altHold", "aria-pressed"), "true");
+  await p.click("#steer");
+  assert.equal(await p.getAttribute("#altHold", "aria-pressed"), "true");
+  await p.click("#reset");
   const revision = await p
     .locator('script[src^="./app.js"]')
     .evaluate((el) => new URL(el.src).search);
@@ -258,7 +279,26 @@ try {
     }
     await p.click("#reset");
     await p.click("#startup");
-    await p.click("#enter");
+    await p.waitForSelector(
+      'article canvas[aria-label^="Database Confirmation"]',
+    );
+    const nav = await p.evaluate(async () => {
+      const { date, expires } = await (await fetch("./nav.json")).json();
+      return { date, expires };
+    });
+    const confirmation = await p
+      .locator("article canvas")
+      .getAttribute("aria-label");
+    assert.ok(
+      confirmation.includes(
+        "FAA NASR effective " + nav.date + " expires " + nav.expires,
+      ),
+    );
+    if (process.env.CAPTURE)
+      await p.screenshot({
+        path: process.env.CAPTURE + "/database-" + width + ".png",
+        fullPage: true,
+      });
     await p.click("#enter");
     const screen = p.locator("article canvas");
     assert.match(
@@ -328,7 +368,7 @@ try {
       const receiver = p.locator("article");
       const before = await receiver.boundingBox();
       await p.click("#panel");
-      const panel = await indicator.boundingBox();
+      const panel = await p.locator("#instruments").boundingBox();
       const after = await receiver.boundingBox();
       assert.equal(after.width, before.width);
       assert.equal(after.height, before.height);

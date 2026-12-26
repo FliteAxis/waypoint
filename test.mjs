@@ -238,7 +238,7 @@ try {
     await click("footer button:nth-child(4)");
     // Arm the exit on arrival. With manual track the aircraft is still
     // inside the fix radius, so this must not count as a second crossing.
-    await click("#steer");
+    await click("#headingMode");
     await click("footer button:nth-child(2)");
     await click("#play");
     await p.clock.fastForward(100);
@@ -444,10 +444,17 @@ try {
         );
       }
       await click("[data-turn='1']");
-      assert.match(await p.textContent("#steer"), /TRK/);
+      assert.equal(
+        await p.getAttribute("#headingMode", "aria-pressed"),
+        "true",
+      );
+      await click("#panel");
+      assert.equal(await p.isVisible("#needles"), false);
+      await click("#panel");
+      assert.equal(await p.isVisible("#needles"), true);
       await click("#steer");
-      await click("[data-vs='0']");
-      assert.match(await p.textContent("#couple"), /Manual VS/);
+      await click("#altHold");
+      assert.equal(await p.getAttribute("#altHold", "aria-pressed"), "true");
       await click("[data-vs='-100']");
       assert.match(await p.textContent("#verticalSpeed"), /-100/);
       await click("#couple");
