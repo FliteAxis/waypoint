@@ -100,11 +100,9 @@ try {
       await p.click("#setup button");
     };
     scenario = "startup and radio protection";
-    await step(
-      "#reset #receiver r5 e e e e",
-      /^SAT .*Searching Sky/,
-      /SEARCHING SKY HFOM ---/,
-    );
+    await step("#reset #receiver r5 e", /^Welcome/);
+    await p.clock.fastForward(4000);
+    await step("e e", /^SAT .*Searching Sky/, /SEARCHING SKY HFOM ---/);
     await p.clock.fastForward(5500);
     await step("", /^SAT .*Acquiring .*Hollow bars/, /ACQUIRING SAT HFOM ---/);
     await p.clock.fastForward(5000);
