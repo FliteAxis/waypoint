@@ -36,6 +36,8 @@ The release repository is `FliteAxis/waypoint`. Its custom host is `waypoint.fli
 4. For a subpage such as `/waypoint/`, publish the generated directory at that path through the parent site or configure its web host to route the path. DNS operates on hostnames. Keep the trailing slash for relative assets.
 5. Run **Publish trainer to GitHub Pages** manually on `main`. Check the deployment, both receivers and the safety notices over HTTPS. To enable daily builds from `main` at 10:27 UTC, set the repository variable `PAGES_AUTO_REFRESH` to `true`. A failed import, expired FAA layer or failed browser test blocks deployment. Review failures promptly because the previous site's data can expire.
 
+In the [Pages workflow runs](https://github.com/FliteAxis/waypoint/actions/workflows/pages.yml), open a run's summary to see the effective and expiration dates for the FAA layers. The runner checks the FAA and USGS sources, validates the export, and saves the refreshed data for later runs when the cache changes. Reload the hosted trainer to pick up the latest published snapshot.
+
 ## Windows x64 preview
 
 Run the Windows x64 MSI and open **Waypoint GNS Trainer** from Start. The installer places the app under the current user's Local AppData directory. Close the launcher before upgrading or uninstalling. Use **Settings → Apps → Installed apps** to remove it. Uninstalling leaves your navigation and terrain cache intact. Browser storage remains separate.

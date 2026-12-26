@@ -129,6 +129,26 @@ def export_layers(out):
             raise ValueError(f"Incomplete {name} layer")
         shutil.copyfile(source, out / filename)
     print("FAA cycle", layers["procedures"]["cycle"], "effective", nav["date"])
+    titles = {
+        "nav": "Airports and navaids",
+        "procedures": "Instrument procedures",
+        "chart": "Chicago sectional",
+        "obstacles": "Digital obstacles",
+        "special": "Special use airspace",
+    }
+    report = [
+        "### Validated FAA editions",
+        "",
+        "| Map layer | Effective | Expires |",
+        "| --- | --- | --- |",
+    ]
+    for name, layer in layers.items():
+        expiration = layer.get("until") or layer["expires"]
+        report.append(f"| {titles[name]} | {layer['date']} | {expiration} |")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with Path(summary).open("a", encoding="utf-8") as out_summary:
+            out_summary.write("\n".join(report) + "\n")
 
 
 def grid(target, data, side):
