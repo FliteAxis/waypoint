@@ -147,6 +147,28 @@ async function checkDials(pointer) {
       await wheel(0, 40);
       assert.match(await display(), /^MAP /);
     }
+    const headingDial = p.locator("#headingDial");
+    await headingDial.scrollIntoViewIfNeeded();
+    const box = await headingDial.boundingBox();
+    const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const headingBug = async () =>
+      parseInt(await p.innerText("#headingTarget"), 10);
+    const initial = await headingBug();
+    const indicated = await p.innerText("#headingReadout");
+    for (const side of [1, -1]) {
+      await touch("touchStart", {
+        x: center.x + (side * box.width) / 4,
+        y: center.y,
+      });
+      await touch("touchEnd");
+      assert.equal(await headingBug(), (initial + (side > 0 ? 1 : 0)) % 360);
+    }
+    await touch("touchStart", center);
+    await touch("touchMove", { x: center.x, y: center.y - 28 });
+    await touch("touchEnd");
+    assert.equal(await headingBug(), (initial + 2) % 360);
+    assert.equal(await p.innerText("#headingReadout"), indicated);
+    assert.equal(await p.getAttribute("#steer", "aria-pressed"), "true");
     console.log(
       model +
         "W passed circular " +

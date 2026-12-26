@@ -44,13 +44,19 @@ function dialGesture(button, down) {
 }
 
 // Capture a dial until release so crossing another ring doesn't retarget a turn.
-export function bindDials({ rotate, push, volume, course }) {
+export function bindDials({ rotate, push, volume, course, heading }) {
   for (const b of document.querySelectorAll(
-    ".knob button, .dial, #courseDial",
+    ".knob button, .dial, #courseDial, #headingDial",
   )) {
     const ring = b.dataset.ring,
       left = !!b.closest(".left"),
-      center = ring === "push";
+      center = ring === "push",
+      externalTurn =
+        b.id === "courseDial"
+          ? course
+          : b.id === "headingDial"
+            ? heading
+            : null;
     const wheelTarget = center
       ? b.parentElement.querySelector('[data-ring="inner"]')
       : b;
@@ -66,7 +72,7 @@ export function bindDials({ rotate, push, volume, course }) {
       lastWheel = 0;
     const turn = (step) => {
       // A rejected detent at a list boundary must not animate the ring.
-      if (b.id === "courseDial") course(step);
+      if (externalTurn) externalTurn(step);
       else if (ring) {
         if (rotate(left, ring !== "outer", step) === false) return false;
       } else volume(b.id === "volume" ? 1 : 0, step);
@@ -77,7 +83,7 @@ export function bindDials({ rotate, push, volume, course }) {
       wheelTarget.style.setProperty("--turn", angle + "deg");
     };
     const press = (x) => {
-      if (!ring && b.id !== "courseDial") volume(b.id === "volume" ? 1 : 0, 0);
+      if (!ring && !externalTurn) volume(b.id === "volume" ? 1 : 0, 0);
       else if (center) push(left);
       else {
         const rect = b.getBoundingClientRect();

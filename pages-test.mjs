@@ -59,7 +59,21 @@ try {
   assert.ok(await p.isVisible("#headingIndicator"));
   assert.ok(await p.isVisible("#needles"));
   const heading = await p.getAttribute("#headingIndicator", "aria-label");
+  const originalBug = parseInt(await p.innerText("#headingTarget"), 10);
+  const headingDial = p.locator("#headingDial");
+  await headingDial.press("ArrowRight");
+  await headingDial.hover();
+  await p.mouse.wheel(0, -40);
+  await p.waitForFunction(
+    (degrees) =>
+      parseInt(document.querySelector("#headingTarget").textContent, 10) ===
+      degrees,
+    (originalBug + 2) % 360,
+  );
+  const presetHeading = await p.innerText("#headingTarget");
+  assert.equal(await p.getAttribute("#steer", "aria-pressed"), "true");
   await p.click("#headingMode");
+  assert.equal(await p.innerText("#headingTarget"), presetHeading);
   await p.click('[data-turn="5"]');
   const selected = await p.getAttribute("#headingIndicator", "aria-label");
   assert.notEqual(selected, heading);

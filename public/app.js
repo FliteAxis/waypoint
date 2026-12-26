@@ -558,6 +558,7 @@ let pos,
   index,
   track,
   selectedHeading,
+  headingPreselected = false,
   speed,
   auto,
   running,
@@ -1835,16 +1836,34 @@ $("#steer").onclick = () => {
   draw();
 };
 $("#headingMode").onclick = () => {
-  if (kingState === "APR") kingState = "Enabled";
-  if (auto) selectedHeading = track;
-  auto = false;
+  engageHeading();
   draw();
+};
+function engageHeading() {
+  if (kingState === "APR") kingState = "Enabled";
+  if (auto && !headingPreselected) selectedHeading = track;
+  headingPreselected = false;
+  auto = false;
+}
+function turnHeadingDial(step) {
+  if (auto) headingPreselected = true;
+  selectedHeading = mod(Math.round(selectedHeading) + step, 360);
+  draw();
+}
+$("#headingDial").onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.stopPropagation();
+    return;
+  }
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key))
+    return;
+  e.preventDefault();
+  e.stopPropagation();
+  turnHeadingDial(["ArrowUp", "ArrowRight"].includes(e.key) ? 1 : -1);
 };
 for (const b of document.querySelectorAll("[data-turn]"))
   b.onclick = () => {
-    if (kingState === "APR") kingState = "Enabled";
-    if (auto) selectedHeading = track;
-    auto = false;
+    engageHeading();
     selectedHeading = mod(
       Math.round(selectedHeading) + Number(b.dataset.turn),
       360,
@@ -3590,6 +3609,7 @@ function reset() {
   pos = advance(origin, course(), 8);
   track = leg()[1];
   selectedHeading = track;
+  headingPreselected = false;
   speed = 125;
   auto = gps = true;
   elapsed = 0;
@@ -7884,7 +7904,13 @@ function push(left) {
   }
   draw();
 }
-bindDials({ rotate, push, volume, course: turnCourseDial });
+bindDials({
+  rotate,
+  push,
+  volume,
+  course: turnCourseDial,
+  heading: turnHeadingDial,
+});
 // MSG is an interruption. Preserve the active row, drafts and nested menus.
 function toggleMessages() {
   if (page === "MSG") {
@@ -8328,6 +8354,7 @@ $("#restoreTrip").onclick = () => {
   origin = trip.origin;
   ({ altitude, speed, track, auto, elapsed } = trip);
   selectedHeading = track;
+  headingPreselected = false;
   relief.prepare(pos, 6);
   show("MAP");
 };
@@ -8389,6 +8416,7 @@ $("#setup").onsubmit = (e) => {
   auto = !form.mode.selectedIndex;
   track = auto ? leg()[1] : +form.track.value;
   selectedHeading = track;
+  headingPreselected = false;
   if (!auto) arrived = false;
   $("#settings").close();
   if (traffic.installed && start) {

@@ -376,7 +376,8 @@ form button {
   border-radius: 50%;
   background: #050b12;
 }
-#courseDial {
+#courseDial,
+#headingDial {
   position: absolute;
   left: 0;
   bottom: 0;
@@ -403,7 +404,12 @@ form button {
   box-shadow: 0 2px 4px #000b;
   cursor: ns-resize;
 }
-#courseDial:focus-visible {
+#headingDial {
+  right: 0;
+  left: auto;
+}
+#courseDial:focus-visible,
+#headingDial:focus-visible {
   outline: 2px solid #68dfd1;
 }
 #pathState {

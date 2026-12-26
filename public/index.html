@@ -242,12 +242,21 @@
           </nav>
           <figure class="flight-gauge" id="heading-gauge" tabindex="-1">
             <figcaption>HDG <strong id="headingReadout"></strong></figcaption>
-            <canvas
-              id="headingIndicator"
-              width="500"
-              height="500"
-              aria-label="Heading indicator"
-            ></canvas>
+            <div class="courseIndicator">
+              <canvas
+                id="headingIndicator"
+                width="500"
+                height="500"
+                aria-label="Heading indicator"
+              ></canvas>
+              <button
+                id="headingDial"
+                aria-label="Set selected heading"
+                title="Turn to set the heading bug"
+              >
+                HDG
+              </button>
+            </div>
           </figure>
           <section
             id="autopilot-panel"
