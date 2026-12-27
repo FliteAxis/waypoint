@@ -71,6 +71,7 @@ class Distribution(TestCase):
             "notices.css",
             "guidance.mjs",
             "water.json",
+            "robots.txt",
         ):
             (self.layers / name).write_text("unexpected")
             self.assertEqual(self.get("/" + name), (paths.STATIC / name).read_bytes())

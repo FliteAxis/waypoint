@@ -484,6 +484,7 @@ try {
   for (const [url, source] of [
     ["LICENSE.txt", "LICENSE"],
     ["NOTICES.txt", "NOTICES.md"],
+    ["robots.txt", "public/robots.txt"],
   ]) {
     const contents = await p.evaluate(
       async (url) => (await fetch(url)).text(),

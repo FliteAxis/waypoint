@@ -51,6 +51,7 @@ FILES = [
     "public/*.css",
     "public/*.html",
     "public/mark.svg",
+    "public/robots.txt",
     "public/land.json",
     "public/water.json",
     "packaging_tools/desktop.py",
