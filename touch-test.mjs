@@ -169,6 +169,47 @@ async function checkDials(pointer) {
     assert.equal(await headingBug(), (initial + 2) % 360);
     assert.equal(await p.innerText("#headingReadout"), indicated);
     assert.equal(await p.getAttribute("#steer", "aria-pressed"), "true");
+
+    // Fingers often start halfway between the OBS knob's hub and rim.
+    // Keep each circular gesture in one direction at that radius too.
+    const obsDial = p.locator("#courseDial");
+    await obsDial.press("ArrowRight");
+    await obsDial.scrollIntoViewIfNeeded();
+    const obsBox = await obsDial.boundingBox();
+    const obsPoint = (degrees) => {
+      const radians = (degrees * Math.PI) / 180;
+      const radius = obsBox.width * (0.24 + 0.03 * Math.sin(radians * 2));
+      return {
+        x: obsBox.x + obsBox.width / 2 + radius * Math.cos(radians),
+        y: obsBox.y + obsBox.height / 2 + radius * Math.sin(radians),
+      };
+    };
+    const angle = async () => Number(await obsDial.getAttribute("data-angle"));
+    const course = async () =>
+      parseInt((await p.innerText("#courseSync")).slice(4), 10);
+    await touch("touchStart", obsPoint(-90));
+    let degrees = -90;
+    for (const direction of [1, -1]) {
+      const start = await angle();
+      const startCourse = await course();
+      let previous = start;
+      for (let i = 0; i < 24; i++) {
+        degrees += direction * 15;
+        await touch("touchMove", obsPoint(degrees));
+        const current = await angle();
+        assert.ok(
+          (current - previous) * direction >= 0,
+          model + " " + pointer + " OBS reversed",
+        );
+        previous = current;
+      }
+      assert.ok((previous - start) * direction >= 7 * 22);
+      assert.equal(
+        await course(),
+        (startCourse + (previous - start) / 22 + 360) % 360,
+      );
+    }
+    await touch("touchEnd");
     console.log(
       model +
         "W passed circular " +

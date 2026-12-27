@@ -1,6 +1,6 @@
 // Screen Y grows downwards, so positive angles are clockwise. Measuring the
 // angle between successive radii also handles crossing the ±180° boundary.
-function dialGesture(button, down) {
+function dialGesture(button, down, standalone) {
   const rect = button.getBoundingClientRect(),
     cx = rect.left + rect.width / 2,
     cy = rect.top + rect.height / 2,
@@ -9,10 +9,14 @@ function dialGesture(button, down) {
   let x = down.clientX - cx,
     y = down.clientY - cy;
   const radius = Math.hypot(x, y);
+  // The OBS and HDG knobs have a full circular face. A turn can start much
+  // closer to the hub than on the thin rings of a dual-concentric knob.
+  const turnRadius = rect.width * (standalone ? 0.16 : 0.3);
+  const hubRadius = standalone ? rect.width * 0.1 : radius * 0.4;
+  const swipeInner = standalone ? 0.45 : 0.6;
+  const swipeOuter = standalone ? 1.85 : 1.35;
   let mode =
-    button.dataset.ring !== "push" && radius >= rect.width * 0.3
-      ? "rim"
-      : "swipe";
+    button.dataset.ring !== "push" && radius >= turnRadius ? "rim" : "swipe";
 
   return (e) => {
     const u = e.clientX - cx,
@@ -22,12 +26,13 @@ function dialGesture(button, down) {
       angle = Math.atan2(x * v - y * u, x * u + y * v),
       r = Math.hypot(u, v),
       acrossHub =
-        Math.min(r, Math.hypot(x, y)) < radius * 0.4 ||
+        Math.min(r, Math.hypot(x, y)) < hubRadius ||
         Math.abs(angle) > (2 * Math.PI) / 3;
     // Decide once per contact. A swipe leaves the rim before it traces a
     // detent. Once turning, allow the finger to stray outside the ring.
     if (mode === "rim") {
-      if (acrossHub || r < radius * 0.6 || r > radius * 1.35) mode = "swipe";
+      if (acrossHub || r < radius * swipeInner || r > radius * swipeOuter)
+        mode = "swipe";
       else if (Math.abs(angle) >= arcStep) mode = "turn";
       else return 0;
     }
@@ -113,7 +118,7 @@ export function bindDials({ rotate, push, volume, course, heading }) {
     b.onpointerdown = (e) => {
       if (e.button !== 0 || !e.isPrimary) return;
       b.setPointerCapture(e.pointerId);
-      gesture = dialGesture(b, e);
+      gesture = dialGesture(b, e, !!externalTurn);
       downX = e.clientX;
       downY = e.clientY;
       touchPress = e.pointerType === "touch";
